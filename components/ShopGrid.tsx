@@ -426,6 +426,7 @@ interface Props {
   id?: string;
   eyebrow?: string;
   title?: React.ReactNode;
+  emptyMessage?: string; // texte affiché quand la grille n'a aucun produit
 }
 
 export default function ShopGrid({
@@ -433,6 +434,7 @@ export default function ShopGrid({
   id = "produits",
   eyebrow = "· COLLECTION 10 ANS",
   title = <>L&apos;intégralité<br />du vestiaire.</>,
+  emptyMessage = "Catalogue indisponible, réessayez plus tard.",
 }: Props) {
   const [activeGid, setActiveGid] = useState<string | null>(null);
   const [quickBuyProduct, setQuickBuyProduct] = useState<ShopifyProduct | null>(null);
@@ -450,9 +452,13 @@ export default function ShopGrid({
   if (products.length === 0) {
     return (
       <section id={id} style={{ background: "#fff", padding: "100px 40px" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", textAlign: "center", padding: "80px 0" }}>
-          <p style={{ ...MANROPE(600), fontSize: 18, color: "rgba(0,0,0,0.4)" }}>
-            Catalogue indisponible, réessayez plus tard.
+        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+          <span style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: "#FE0000", display: "block", marginBottom: 10 }}>{eyebrow}</span>
+          <h2 style={{ ...ANTON, fontSize: "clamp(36px, 4.5vw, 64px)", textTransform: "uppercase", letterSpacing: -1, lineHeight: 0.92, color: "#0A0A0A" }}>
+            {title}
+          </h2>
+          <p style={{ ...MANROPE(600), fontSize: 18, color: "rgba(0,0,0,0.45)", textAlign: "center", padding: "70px 0 30px" }}>
+            {emptyMessage}
           </p>
         </div>
       </section>
