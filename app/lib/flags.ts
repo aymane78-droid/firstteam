@@ -4,4 +4,4 @@ export const TRAVEL_ENABLED = false;
 export const QUIZ_ENABLED = true;
 // Page concours Tatum 5 (/tatum5). Passer à false à la fin du concours.
 export const TATUM5_ENABLED = true;
-export const SHOP_ENABLED = false; // false = page Shop masquée partout (menu, accueil, footer, sitemap) et /shop renvoie vers l'accueil
+export const SHOP_ENABLED = true; // false = page Shop masquée partout (menu, accueil, footer, sitemap) et /shop renvoie vers l'accueil
