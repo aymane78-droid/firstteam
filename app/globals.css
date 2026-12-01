@@ -394,6 +394,18 @@ body {
   .studio-fin-cell-small  { grid-column: 2 !important;     grid-row: 2 !important; }
 }
 
+/* Archive Champion (bas de la page Shop) : bento mobile */
+@media (max-width: 768px) {
+  .champ-fin-grid {
+    grid-template-columns: 1fr 1fr !important;
+    grid-template-rows: 260px 180px !important;
+    aspect-ratio: auto !important;
+  }
+  .champ-fin-cell-large  { grid-column: 1 / 3 !important; grid-row: 1 !important; }
+  .champ-fin-cell-medium { grid-column: 1 !important;     grid-row: 2 !important; }
+  .champ-fin-cell-small  { grid-column: 2 !important;     grid-row: 2 !important; }
+}
+
 /* ══════════════════════════════════════════════════════════════
    PLANNING DE LA SEMAINE — design Claude Design
 ══════════════════════════════════════════════════════════════ */

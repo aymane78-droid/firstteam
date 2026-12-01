@@ -209,3 +209,47 @@ export function StudioSection() {
   );
 }
 
+/** Archive de la collab Champion (Summer Drop 26), en bas de la page Shop. */
+export function ChampionArchiveSection() {
+  const ref = useReveal();
+  return (
+    <section className="shop-studio-section" style={{ background: "#fff", padding: "120px 40px" }}>
+      <div ref={ref} className="reveal shop-studio-wrap" style={{ maxWidth: 1200, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64, alignItems: "center" }}>
+        <div>
+          <span style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: "#FE0000", display: "block", marginBottom: 16 }}>· ARCHIVE · SUMMER DROP 26</span>
+          <h2 style={{ ...AWESOME(400), fontStyle: "italic", fontSize: "clamp(40px, 5vw, 80px)", lineHeight: 0.95, letterSpacing: -1.5, color: "#0A0A0A", marginBottom: 28 }}>
+            Champion ×<br />First Team.
+          </h2>
+          <p style={{ ...MANROPE(400), fontSize: 16, lineHeight: 1.75, color: "rgba(0,0,0,0.65)", marginBottom: 18, maxWidth: 440 }}>
+            Champion, c&apos;est la marque qu&apos;on voyait sur le dos de Jordan, de Pippen, des Seattle Sonics de Payton. Le C cousu sur les jerseys NBA pendant 10 ans, ceux qu&apos;on regardait gamins en se disant qu&apos;on aurait bien aimé en avoir un.
+          </p>
+          <p style={{ ...MANROPE(400), fontSize: 16, lineHeight: 1.75, color: "rgba(0,0,0,0.65)", marginBottom: 18, maxWidth: 440 }}>
+            Aujourd&apos;hui Champion est de retour. Coton bio, coupes propres, qualité premium, ce côté vintage qui rappelle les vestiaires des années 90 mais qui se porte très bien de nos jours. Bref, ça nous parle, et c&apos;était une évidence de s&apos;associer avec cette marque iconique.
+          </p>
+          <p style={{ ...MANROPE(700), fontSize: 14, color: "#0A0A0A", marginBottom: 36, fontStyle: "italic" }}>
+            &ldquo;On parle basket entre potes depuis 10 ans. Avec Champion, on a juste voulu essayer d&apos;être bien sapés et permettre à la communauté d&apos;en faire autant.&rdquo;
+          </p>
+          <a href="#" className="pill-btn pill-btn-black">La collab Champion →</a>
+        </div>
+        <div className="champ-fin-grid" style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gridTemplateRows: "2fr 1fr", gap: 8, aspectRatio: "1 / 1" }}>
+          {/* fin1 — GRAND : gauche, pleine hauteur */}
+          <div className="champ-fin-cell-large" style={{ gridColumn: 1, gridRow: "1 / 3", overflow: "hidden" }}>
+            <img src="/media/shop/sectionfin1.jpg" alt="First Team × Champion — editorial 1" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+          </div>
+          {/* fin3 — MOYEN : haut droite */}
+          <div className="champ-fin-cell-medium" style={{ gridColumn: 2, gridRow: 1, overflow: "hidden" }}>
+            <img src="/media/shop/sectionfin3.jpg" alt="First Team × Champion — editorial 3" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+          </div>
+          {/* fin2 — PETIT : bas droite */}
+          <div className="champ-fin-cell-small" style={{ gridColumn: 2, gridRow: 2, overflow: "hidden", position: "relative" }}>
+            <img src="/media/shop/sectionfin2.jpg" alt="First Team × Champion — editorial 2" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+            <div style={{ position: "absolute", bottom: 10, left: 10, background: "#FE0000", padding: "8px 12px", display: "flex", flexDirection: "column" }}>
+              <span style={{ ...ANTON, fontSize: 22, color: "#fff", letterSpacing: -1, lineHeight: 0.9 }}>ÉDITION</span>
+              <span style={{ ...MANROPE(700), fontSize: 9, color: "rgba(255,255,255,0.85)", letterSpacing: 1.5, textTransform: "uppercase", marginTop: 3 }}>LIMITÉE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

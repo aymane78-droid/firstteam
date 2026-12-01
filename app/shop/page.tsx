@@ -10,6 +10,7 @@ import {
   PhotoSlider,
   BigMarquee,
   StudioSection,
+  ChampionArchiveSection,
 } from "@/components/shop/sections";
 import FloatingCartButton from "@/components/FloatingCartButton";
 import { getAllProducts } from "@/lib/shopify-queries";
@@ -27,9 +28,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     // fallback: ShopGrid affiche le message d'erreur
   }
 
-  // En haut : ce qui est en vente (la collection 10 ans). En bas : les produits épuisés des capsules passées.
+  // La grille ne montre que ce qui est en vente (la collection 10 ans). L'ancienne collab est rappelée en bas (archive Champion).
   const enVente = products.filter((p) => p.availableForSale);
-  const epuises = products.filter((p) => !p.availableForSale);
 
   return (
     <main style={{ background: "#0A0A0A" }}>
@@ -41,13 +41,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <PhotoSlider />
       <BigMarquee />
       <StudioSection />
-      {/* Anciennes capsules (épuisées) */}
-      {epuises.length > 0 && <ShopGrid
-        products={epuises}
-        id="capsules-passees"
-        eyebrow="· ARCHIVE"
-        title={<>Les capsules<br />passées.</>}
-      />}
+      {/* Archive : la collab Champion */}
+      <ChampionArchiveSection />
       <FloatingCartButton />
     </main>
   );
