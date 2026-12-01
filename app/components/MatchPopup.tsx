@@ -3,15 +3,13 @@
 // une seule fois par visite, et disparaît d'elle-même après le dernier match.
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { MATCHS, MATCHS_FIN, YOUTUBE_URL, TWITCH_URL } from "../lib/euroleague";
 
 const ANTON: React.CSSProperties = { fontFamily: "var(--font-anton), Anton, Impact, sans-serif" };
 const MANROPE = (w: number): React.CSSProperties => ({ fontFamily: "var(--font-manrope), Manrope, sans-serif", fontWeight: w });
 
-const MATCHS = [
-  { date: "9 déc.", jour: "Mercredi", affiche: "Tofaş – Bourg-en-Bresse", heure: "18h00", comp: "EuroCup" },
-  { date: "11 déc.", jour: "Vendredi", affiche: "Panathinaïkos – Olympiakos", heure: "20h00", comp: "EuroLeague" },
-];
-const FIN = new Date("2026-12-11T22:30:00+01:00"); // après le dernier match, la pop-up ne s'affiche plus
+const FIN = MATCHS_FIN; // après le dernier match, la pop-up ne s'affiche plus
 const CLE = "ft-popup-matchs-dec26";
 const PAGES_SANS_POPUP = ["/quiz", "/tombola"];
 
@@ -73,9 +71,12 @@ export default function MatchPopup() {
           </div>
           <p style={{ ...MANROPE(700), fontSize: 15, marginBottom: 16 }}>Gratuit et en live sur YouTube et Twitch.</p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <a href="https://youtube.com/@firstteam" target="_blank" rel="noopener noreferrer" className="pill-btn pill-btn-red" onClick={fermer}>YouTube ↗</a>
-            <a href="https://www.twitch.tv/firstteam101" target="_blank" rel="noopener noreferrer" className="pill-btn" onClick={fermer} style={{ background: "#9146FF", color: "#fff" }}>Twitch ↗</a>
+            <a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer" className="pill-btn pill-btn-red" onClick={fermer}>Notre chaîne YouTube ↗</a>
+            <a href={TWITCH_URL} target="_blank" rel="noopener noreferrer" className="pill-btn" onClick={fermer} style={{ background: "#9146FF", color: "#fff" }}>Twitch ↗</a>
           </div>
+          <Link href="/#euroleague" onClick={fermer} style={{ ...MANROPE(800), fontSize: 14, color: "#FED000", display: "inline-block", marginTop: 18, textDecoration: "underline", textUnderlineOffset: 4 }}>
+            Tout l&apos;EuroLeague sur First Team →
+          </Link>
         </div>
       </div>
       <style>{`@keyframes ftPopFond{from{opacity:0}to{opacity:1}}@keyframes ftPopCarte{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}`}</style>

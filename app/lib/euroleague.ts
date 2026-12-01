@@ -1,0 +1,25 @@
+// Tout ce qui concerne l'EuroLeague sur First Team, partagé entre la pop-up d'arrivée et la section de l'accueil.
+// Pour annoncer de nouveaux matchs : modifier MATCHS et MATCHS_FIN (et la clé de la pop-up dans MatchPopup.tsx).
+
+export type MatchEL = { date: string; jour: string; affiche: string; heure: string; comp: "EuroLeague" | "EuroCup"; iso: string };
+
+export const MATCHS: MatchEL[] = [
+  { date: "9 déc.", jour: "Mercredi", affiche: "Tofaş – Bourg-en-Bresse", heure: "18h00", comp: "EuroCup", iso: "2026-12-09T18:00:00+01:00" },
+  { date: "11 déc.", jour: "Vendredi", affiche: "Panathinaïkos – Olympiakos", heure: "20h00", comp: "EuroLeague", iso: "2026-12-11T20:00:00+01:00" },
+];
+/** Après cette date, la pop-up ne s'affiche plus et la section annonce « prochains matchs bientôt ». */
+export const MATCHS_FIN = new Date("2026-12-11T22:30:00+01:00");
+
+export const PLAYLIST_ELF = "PLI9s14Epw0gI"; // EuroLeague & Friends
+export const PLAYLIST_MATCHS = "PLfCQwYExYNoU"; // matchs EuroLeague / EuroCup en live sur First Team
+
+export const YOUTUBE_URL = "https://youtube.com/@firstteam";
+export const TWITCH_URL = "https://www.twitch.tv/firstteam101";
+
+// EuroLeague TV : 7 jours d'essai gratuits avec le code
+export const ELTV_URL = "https://tv.euroleague.net";
+export const ELTV_CODE = "FIRST TEAM";
+
+// EuroLeague Fantasy Challenge : ligue First Team
+export const FANTASY_URL = "https://euroleaguefantasy.euroleaguebasketball.net/";
+export const FANTASY_CODE = ""; // ⚠️ À COMPLÉTER : code / nom de la ligue First Team (vide = « Code bientôt disponible »)

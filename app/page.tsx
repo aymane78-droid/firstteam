@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { VideoModal } from "./components/VideoModal";
 import MediaBasketSection from "./components/MediaBasketSection";
+import EuroLeagueSection from "./components/EuroLeagueSection";
 import { fetchLatestVideos, fetchVideosByIds, fetchLatestLongVideos, FIRST_TEAM_CHANNEL_ID, OFFENSE_CHANNEL_ID } from "./lib/youtube";
 import type { YTVideo } from "./lib/youtube";
 import { TRAVEL_ENABLED, SHOP_ENABLED, TATUM5_ENABLED } from "./lib/flags";
@@ -800,6 +801,7 @@ export default function HomePage() {
       <WeeklyBanner />
       <CategoryPanels />
       <BuzzedVideo />
+      <EuroLeagueSection />
       <RecentVideos />
       <KpiBand />
       <MediaBasketSection />
