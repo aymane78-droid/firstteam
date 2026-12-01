@@ -1,6 +1,9 @@
 import { redirect } from "next/navigation";
 import { TATUM5_ENABLED } from "@/app/lib/flags";
 import { REGLEMENT } from "./reglement";
+import { isPrivateKey } from "@/lib/private-link";
+import { ANNONCE, CANDIDATURES_FIN, FINALISTES, GAGNANT_ID, VOTE_DEBUT, VOTE_FIN, phaseDu, type Phase } from "./finalistes";
+import VoteSection from "./VoteSection";
 
 const ANTON: React.CSSProperties = { fontFamily: "var(--font-anton), Anton, Impact, sans-serif" };
 const MANROPE = (w: number): React.CSSProperties => ({ fontFamily: "var(--font-manrope), Manrope, sans-serif", fontWeight: w });
@@ -13,12 +16,46 @@ const BLACK = "#0A0A0A";
 const NIKE_URL = "https://www.nike.com/fr/u/custom-tatum-5-by-you-10002444";
 const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdb2aEdiOC-PFqJKjv6z66nkQGWsgXl-2WP0Un75X0V_iedsA/viewform";
 
+// debut / fin : sert à griser les étapes passées et à signaler l'étape en cours.
 const ETAPES = [
-  { date: "23 nov. → 4 janv.", texte: "Candidatures ouvertes (clôture le 4 janvier à 00h00)" },
-  { date: "6 → 13 janv.", texte: "Sondage : la communauté vote pour ses paires préférées" },
-  { date: "15 janv.", texte: "Annonce du grand vainqueur" },
-  { date: "5 → 13 mars", texte: "Le voyage à San Antonio" },
+  { date: "23 nov. → 4 janv.", texte: "Candidatures ouvertes (clôture le 4 janvier à 00h00)", debut: "2026-11-23T00:00:00+01:00", fin: "2027-01-04T00:00:00+01:00" },
+  { date: "6 → 13 janv.", texte: "Sondage : la communauté vote pour ses paires préférées", debut: "2027-01-06T00:00:00+01:00", fin: "2027-01-14T00:00:00+01:00" },
+  { date: "15 janv.", texte: "Annonce du grand vainqueur", debut: "2027-01-15T00:00:00+01:00", fin: "2027-01-16T00:00:00+01:00" },
+  { date: "5 → 13 mars", texte: "Le voyage à San Antonio", debut: "2027-03-05T00:00:00+01:00", fin: "2027-03-14T00:00:00+01:00" },
 ];
+
+// Aperçu privé du vote : /tatum5?k=<clé> (+ &phase=attente|clos|annonce pour voir les autres états).
+const DATE_APERCU: Record<Exclude<Phase, "candidatures">, Date> = { attente: CANDIDATURES_FIN, vote: VOTE_DEBUT, clos: VOTE_FIN, annonce: ANNONCE };
+
+/** Grand titre qui remplace l'intro et les 2 encarts une fois les candidatures closes. */
+function HeroVote({ phase, gagnant }: { phase: Exclude<Phase, "candidatures">; gagnant?: { id: string; nom: string; createur: string } }) {
+  const titre = phase === "clos" ? "Votes clos." : phase === "annonce" ? "Et le gagnant est…" : "Fin des candidatures.";
+  const sous =
+    phase === "vote" ? "C'est l'heure de voter pour votre gagnant."
+    : phase === "attente" ? "Les 10 finalistes arrivent le 6 janvier."
+    : phase === "clos" ? "Merci pour vos votes !"
+    : gagnant ? `N°${gagnant.id} · ${gagnant.nom}, par ${gagnant.createur}` : "";
+  const texte =
+    phase === "vote" ? "Notre jury a retenu 10 paires parmi toutes vos candidatures. Fais défiler les photos, lis leur histoire et vote pour ta préférée. Le grand vainqueur sera annoncé le 15 janvier."
+    : phase === "attente" ? "Merci à tous pour vos créations ! Le jury fait sa sélection : rendez-vous le 6 janvier pour découvrir les 10 paires finalistes et voter pour votre préférée."
+    : phase === "clos" ? "Le jury croise vos votes avec ses délibérations. Le grand vainqueur sera annoncé ici le 15 janvier."
+    : "Merci aux 10 finalistes et à toute la communauté. Rendez-vous à San Antonio du 5 au 13 mars !";
+  return (
+    <section style={{ maxWidth: 1100, margin: "0 auto", padding: "56px 24px 4px" }}>
+      <span style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: PINK_DARK }}>· Tatum 5 · Custom Challenge</span>
+      <h1 style={{ ...ANTON, fontSize: "clamp(52px, 9vw, 124px)", lineHeight: 0.9, textTransform: "uppercase", margin: "14px 0 10px" }}>{titre}</h1>
+      <p style={{ ...ANTON, fontSize: "clamp(28px, 4.4vw, 60px)", lineHeight: 0.98, textTransform: "uppercase", color: PINK, marginBottom: 22 }}>{sous}</p>
+      <p style={{ ...MANROPE(500), fontSize: 17, lineHeight: 1.65, color: "rgba(0,0,0,0.72)", maxWidth: 720 }}>{texte}</p>
+      {phase === "vote" && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 22 }}>
+          {["10 finalistes", "1 vote par personne", "Jusqu'au 13 janv. 23h59"].map((t) => (
+            <span key={t} style={{ ...MANROPE(800), fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", background: BLACK, color: "#fff", padding: "10px 14px", borderRadius: 999 }}>{t}</span>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
 
 const PRIX = [
   { num: "01", titre: "Un voyage à San Antonio pour 2", texte: "Du 5 au 13 mars 2027, pour toi et la personne de ton choix : vols depuis Paris, hôtel et trois matchs des Spurs, contre les Knicks, les Wizards et les 76ers. Trajet jusqu'à Paris non compris." },
@@ -60,8 +97,16 @@ function Carte({ num, titre, texte, bouton, href, couleur, image, imageAlt }: { 
   );
 }
 
-export default function Tatum5Page() {
+export default async function Tatum5Page({ searchParams }: { searchParams: Promise<{ k?: string; phase?: string }> }) {
   if (!TATUM5_ENABLED) redirect("/");
+
+  const sp = await searchParams;
+  const apercu = isPrivateKey("tatum5-vote", sp.k) ? sp.k : undefined;
+  const phaseApercu = (["attente", "vote", "clos", "annonce"] as const).find((x) => x === sp.phase) ?? "vote";
+  const now = apercu ? DATE_APERCU[phaseApercu].getTime() + 3_600_000 : Date.now();
+  const phase: Phase = apercu ? phaseApercu : phaseDu(now);
+  const gagnantId = GAGNANT_ID ?? (apercu && phase === "annonce" ? "01" : null);
+  const gagnant = FINALISTES.find((f) => f.id === gagnantId);
 
   return (
     <main style={{ background: GREY, color: BLACK, paddingTop: 72 }}>
@@ -84,6 +129,12 @@ export default function Tatum5Page() {
         <div style={{ flex: 1, background: "#FE0000" }} /><div style={{ flex: 1, background: "#FED000" }} /><div style={{ flex: 1, background: "#002EFE" }} />
       </div>
 
+      {phase !== "candidatures" && <HeroVote phase={phase} gagnant={gagnant} />}
+      {phase !== "candidatures" && phase !== "attente" && (
+        <VoteSection finalistes={FINALISTES} phase={phase} apercu={apercu} gagnantId={gagnantId} />
+      )}
+
+      {phase === "candidatures" && (<>
       {/* Intro */}
       <section style={{ maxWidth: 1100, margin: "0 auto", padding: "56px 24px 8px" }}>
         <span style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: PINK_DARK }}>· Concours First Team</span>
@@ -109,9 +160,10 @@ export default function Tatum5Page() {
             bouton="Envoyer ma candidature" />
         </div>
       </section>
+      </>)}
 
       {/* Le prix à gagner */}
-      <section style={{ maxWidth: 1100, margin: "0 auto", padding: "20px 24px 0" }}>
+      <section style={{ maxWidth: 1100, margin: "0 auto", padding: phase === "candidatures" ? "20px 24px 0" : "48px 24px 0" }}>
         <div className="t5-prize" style={{ background: BLACK, color: "#fff", borderRadius: 10, padding: "40px 40px 36px", position: "relative", overflow: "hidden" }}>
           <span style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: PINK }}>· À gagner</span>
           <h2 style={{ ...ANTON, fontSize: "clamp(34px, 4.4vw, 56px)", lineHeight: 0.95, textTransform: "uppercase", margin: "10px 0 28px" }}>
@@ -133,12 +185,21 @@ export default function Tatum5Page() {
       <section style={{ maxWidth: 1100, margin: "0 auto", padding: "48px 24px 0" }}>
         <h2 style={{ ...ANTON, fontSize: 30, textTransform: "uppercase", marginBottom: 18 }}>Le programme</h2>
         <div className="t5-steps" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12 }}>
-          {ETAPES.map((e) => (
-            <div key={e.date} style={{ background: BLACK, color: "#fff", borderRadius: 8, padding: "20px 22px" }}>
-              <div style={{ ...ANTON, fontSize: 26, color: PINK, lineHeight: 1.05 }}>{e.date}</div>
-              <div style={{ ...MANROPE(600), fontSize: 14, lineHeight: 1.5, marginTop: 8, color: "rgba(255,255,255,0.85)" }}>{e.texte}</div>
-            </div>
-          ))}
+          {ETAPES.map((e) => {
+            const passe = now >= new Date(e.fin).getTime();
+            const enCours = !passe && now >= new Date(e.debut).getTime();
+            return (
+              <div key={e.date} style={{ background: passe ? "rgba(0,0,0,0.07)" : BLACK, color: passe ? "rgba(0,0,0,0.4)" : "#fff", borderRadius: 8, padding: "20px 22px", outline: enCours ? `3px solid ${PINK}` : "none", position: "relative" }}>
+                {(passe || enCours) && (
+                  <span style={{ ...MANROPE(800), fontSize: 10, letterSpacing: 2, textTransform: "uppercase", display: "inline-block", marginBottom: 10, padding: "5px 8px", borderRadius: 4, background: enCours ? PINK : "rgba(0,0,0,0.08)", color: enCours ? "#fff" : "rgba(0,0,0,0.45)" }}>
+                    {enCours ? "En cours" : "Terminé"}
+                  </span>
+                )}
+                <div style={{ ...ANTON, fontSize: 26, color: passe ? "rgba(0,0,0,0.35)" : PINK, lineHeight: 1.05, textDecoration: passe ? "line-through" : "none", textDecorationThickness: 2 }}>{e.date}</div>
+                <div style={{ ...MANROPE(600), fontSize: 14, lineHeight: 1.5, marginTop: 8, color: passe ? "rgba(0,0,0,0.4)" : "rgba(255,255,255,0.85)" }}>{e.texte}</div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
