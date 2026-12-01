@@ -36,8 +36,8 @@ const TIMELINE: { year: string; label: string; desc: string; accent: string; pho
   { year: "2024", label: "Basketball Africa League",           desc: "Découverte de la BAL à Dakar.",                                                                                    accent: "#FED000", photo: "" }, // TODO: uploader frise/bal-2024 sur Blob
   { year: "2024", label: "JO de Paris",                        desc: "Une quinzaine historique à Paris avec notre record d'audience.",                                                   accent: "#002EFE", photo: "/media/equipe/projets-majeurs/jo-2024.jpg" },
   { year: "2025", label: "Coupe du Monde U19 chez First Team", desc: "Diffusion de la compétition phare des jeunes sur nos chaînes.",                                                   accent: "#FE0000", photo: "" }, // TODO: uploader frise/cdm-u19-2025 sur Blob
-  { year: "2026", label: "L'EuroLeague sur First Team",        desc: "Des matchs d'EuroLeague et d'EuroCup en live et gratuits sur nos chaînes, et le lancement d'EuroLeague & Friends.", accent: "#002EFE", photo: "/media/contenus/euroleague-friends.jpg" },
-  { year: "2026", label: "Les 10 ans de First Team",           desc: "Dix ans de basket entre potes, fêtés sur scène avec toute la team et la communauté, et notre première collection 100 % First Team.", accent: "#FED000", photo: "/media/equipe/dix-ans-2026.jpg" },
+  { year: "2026", label: "L'EuroLeague sur First Team",        desc: "First Team s'associe à l'EuroLeague pour proposer des émissions et commenter des matchs gratuitement sur notre chaîne.", accent: "#002EFE", photo: "/media/contenus/euroleague-friends.jpg" },
+  { year: "2026", label: "Les 10 ans de First Team",           desc: "Une année anniversaire avec notre première collection merch, une soirée au théâtre avec la communauté, et une surprise en fin de saison.", accent: "#FED000", photo: "/media/equipe/dix-ans-2026.jpg" },
 ];
 
 const FONDATEURS: { num: string; name: string; role: string; detail: string; color: string; photo: string }[] = [
