@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { VideoModal } from "../components/VideoModal";
+import EuroLeagueSection from "../components/EuroLeagueSection";
 import { fetchLatestLongVideos, fetchPlaylistVideos, FIRST_TEAM_CHANNEL_ID, OFFENSE_CHANNEL_ID } from "../lib/youtube";
 import type { YTVideo } from "../lib/youtube";
 
@@ -741,6 +742,9 @@ export default function ContenusPage() {
           </div>
         </div>
       </section>
+
+      {/* EuroLeague sur First Team (même section que sur l'accueil) */}
+      <EuroLeagueSection />
 
       {/* ══════════════════════════════════════════════════════════════════
           OFFENSE — 3 BLOCS
