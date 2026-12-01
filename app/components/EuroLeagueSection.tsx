@@ -115,7 +115,7 @@ export default function EuroLeagueSection() {
             style={{ width: 250, height: "auto", display: "block" }} />
           <div>
             <h2 style={{ ...ANTON, fontSize: "clamp(30px, 3.6vw, 48px)", lineHeight: 0.95, textTransform: "uppercase", marginBottom: 10 }}>
-              Le mag qui fait <span style={{ color: ORANGE }}>débat.</span>
+              Notre rendez-vous <span style={{ color: ORANGE }}>EuroLeague</span>
             </h2>
             <p style={{ ...MANROPE(500), fontSize: 15, lineHeight: 1.6, color: "rgba(255,255,255,0.78)", maxWidth: 640 }}>
               Deux émissions par mois sur un sujet qui fait débat dans la saison d&apos;EuroLeague, avec des highlights, des top 10 et les rendez-vous du mois.
