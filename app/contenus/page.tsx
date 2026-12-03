@@ -13,13 +13,13 @@ const AWESOME = (w: number) => ({ fontFamily: "Awesome, Georgia, serif", fontWei
 // ── DATA ──────────────────────────────────────────────────────────────
 
 const OFFENSE_PHOTOS = [
-  // À FOURNIR (image manquante) : photo SDM — { src: "https://res.cloudinary.com/dg6xo2xwb/image/upload/v1782264908/sdm_uvvffd.png",    alt: "SDM, invité Offense" },
+  { src: "/media/contenus/invites/sdm.jpg",        alt: "SDM, invité Offense" },
+  { src: "/media/contenus/invites/edgar-yves.jpg", alt: "Edgar-Yves, invité Offense" },
+  { src: "/media/contenus/invites/jean-jass.jpg",  alt: "Jean Jass, invité Offense" },
   { src: "/media/contenus/invites/domenech.jpg", alt: "Domenech, invité Offense" },
-  // À FOURNIR (image manquante) : photo Edgar Yves — { src: "https://res.cloudinary.com/dg6xo2xwb/image/upload/v1782264907/edgar_docp8b.png",   alt: "Edgar Yves, invité Offense" },
   { src: "/media/contenus/invites/riolo.jpg",   alt: "Riolo, invité Offense" },
   // À FOURNIR (image manquante) : photo Lemaître — { src: "https://res.cloudinary.com/dg6xo2xwb/image/upload/v1782265161/christ_myrvu2.png",  alt: "Lemaître, invité Offense" },
   { src: "/media/contenus/invites/cazarre.jpg", alt: "Cazarre, invité Offense" },
-  // À FOURNIR (image manquante) : photo Jean Jass — { src: "https://res.cloudinary.com/dg6xo2xwb/image/upload/v1782265163/jjs_xl7u1c.png",     alt: "Jean Jass, invité Offense" },
   // À FOURNIR (image manquante) : photo Margotton — { src: "https://res.cloudinary.com/dg6xo2xwb/image/upload/v1782265158/margo_sgmruu.png",   alt: "Margotton, invité Offense" },
   // À FOURNIR (image manquante) : photo Maizi — { src: "https://res.cloudinary.com/dg6xo2xwb/image/upload/v1782265159/mehdi_r9lyx3.png",   alt: "Maizi, invité Offense" },
   { src: "/media/contenus/invites/nadeau.jpg",  alt: "Nadeau, invité Offense" },

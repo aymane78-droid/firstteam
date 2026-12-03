@@ -42,7 +42,7 @@ export default function MatchPopup() {
     <div role="dialog" aria-modal="true" aria-labelledby="ft-popup-titre" onClick={fermer}
       style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20, animation: "ftPopFond .25s ease-out" }}>
       <div onClick={(e) => e.stopPropagation()}
-        style={{ position: "relative", width: "100%", maxWidth: 520, background: "#0A0A0A", color: "#fff", borderRadius: 10, overflow: "hidden", boxShadow: "0 30px 80px rgba(0,0,0,0.5)", animation: "ftPopCarte .35s ease-out" }}>
+        style={{ position: "relative", width: "100%", maxWidth: 720, maxHeight: "92vh", overflowY: "auto", background: "#0A0A0A", color: "#fff", borderRadius: 10, overflow: "hidden", boxShadow: "0 30px 80px rgba(0,0,0,0.5)", animation: "ftPopCarte .35s ease-out" }}>
         <div style={{ display: "flex", height: 5 }}>
           <div style={{ flex: 1, background: "#FE0000" }} /><div style={{ flex: 1, background: "#FED000" }} /><div style={{ flex: 1, background: "#002EFE" }} />
         </div>
@@ -55,17 +55,18 @@ export default function MatchPopup() {
           <h2 id="ft-popup-titre" style={{ ...ANTON, fontSize: "clamp(30px, 7vw, 40px)", lineHeight: 0.95, textTransform: "uppercase", margin: "10px 40px 22px 0" }}>
             Les prochains matchs <span style={{ color: "#FED000" }}>EuroLeague / EuroCup</span>
           </h2>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 22 }}>
+          <div className="ft-popup-matchs" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 22 }}>
             {MATCHS.map((m) => (
-              <div key={m.affiche} style={{ display: "flex", alignItems: "center", gap: 16, background: "rgba(255,255,255,0.06)", borderRadius: 8, padding: "14px 16px" }}>
-                <div style={{ textAlign: "center", minWidth: 62 }}>
-                  <div style={{ ...ANTON, fontSize: 24, lineHeight: 1, color: "#FED000" }}>{m.date}</div>
-                  <div style={{ ...MANROPE(700), fontSize: 10, letterSpacing: 1, textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>{m.jour}</div>
+              <div key={m.affiche}>
+                {m.visuel ? (
+                  <img src={m.visuel} alt={`${m.affiche}, ${m.comp}, ${m.jour} ${m.date} à ${m.heure}, en live sur First Team`}
+                    style={{ width: "100%", aspectRatio: "16 / 9", objectFit: "cover", display: "block", borderRadius: 6 }} />
+                ) : null}
+                <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+                  <span style={{ ...ANTON, fontSize: 18, lineHeight: 1, color: "#FED000", whiteSpace: "nowrap" }}>{m.date}</span>
+                  <span style={{ ...ANTON, fontSize: 16, lineHeight: 1.1, textTransform: "uppercase" }}>{m.affiche}</span>
                 </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ ...ANTON, fontSize: 20, lineHeight: 1.1, textTransform: "uppercase" }}>{m.affiche}</div>
-                  <div style={{ ...MANROPE(600), fontSize: 13, color: "rgba(255,255,255,0.6)", marginTop: 4 }}>{m.comp} · {m.heure}</div>
-                </div>
+                <div style={{ ...MANROPE(600), fontSize: 12, color: "rgba(255,255,255,0.6)", marginTop: 3 }}>{m.comp} · {m.jour} {m.heure}</div>
               </div>
             ))}
           </div>
@@ -79,7 +80,7 @@ export default function MatchPopup() {
           </Link>
         </div>
       </div>
-      <style>{`@keyframes ftPopFond{from{opacity:0}to{opacity:1}}@keyframes ftPopCarte{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}`}</style>
+      <style>{`@media (max-width: 600px){.ft-popup-matchs{grid-template-columns:1fr !important}}@keyframes ftPopFond{from{opacity:0}to{opacity:1}}@keyframes ftPopCarte{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}`}</style>
     </div>
   );
 }

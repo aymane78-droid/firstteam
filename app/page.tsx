@@ -416,11 +416,11 @@ function OffenseBanner() {
             </div>
           </a>
 
-          {/* 3 invités — Domenech, Riolo, Nadeau */}
+          {/* 3 invités — SDM, Edgar-Yves, Jean Jass */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
-            <img src="/media/contenus/invites/domenech.jpg"    alt="Raymond Domenech, invité Offense"        loading="lazy" draggable={false} style={{ width: "100%", aspectRatio: "4/5", objectFit: "cover", display: "block", borderRadius: 4 }} />
-            <img src="/media/contenus/invites/riolo.jpg" alt="Daniel Riolo, invité Offense"   loading="lazy" draggable={false} style={{ width: "100%", aspectRatio: "4/5", objectFit: "cover", display: "block", borderRadius: 4 }} />
-            <img src="/media/contenus/invites/nadeau.jpg"   alt="Nadeau, invité Offense" loading="lazy" draggable={false} style={{ width: "100%", aspectRatio: "4/5", objectFit: "cover", display: "block", borderRadius: 4 }} />
+            <img src="/media/contenus/invites/sdm.jpg"        alt="SDM, invité Offense"        loading="lazy" draggable={false} style={{ width: "100%", aspectRatio: "4/5", objectFit: "cover", display: "block", borderRadius: 4 }} />
+            <img src="/media/contenus/invites/edgar-yves.jpg" alt="Edgar-Yves, invité Offense" loading="lazy" draggable={false} style={{ width: "100%", aspectRatio: "4/5", objectFit: "cover", display: "block", borderRadius: 4 }} />
+            <img src="/media/contenus/invites/jean-jass.jpg"  alt="Jean Jass, invité Offense"  loading="lazy" draggable={false} style={{ width: "100%", aspectRatio: "4/5", objectFit: "cover", display: "block", borderRadius: 4 }} />
           </div>
 
           <style>{`div::-webkit-scrollbar { display: none; }`}</style>
