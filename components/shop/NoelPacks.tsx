@@ -1,0 +1,131 @@
+"use client";
+// Encadré « Nos packs de Noël » de la page Shop (entre « Le Vestiaire First Team » et la grille).
+// Données et dates dans app/lib/noel.ts.
+import { useEffect, useState } from "react";
+import { useCart } from "@/context/CartContext";
+import type { ShopifyProduct } from "@/lib/shopify-queries";
+import { PACKS, NOEL_TITRE, NOEL_EVENT, NOEL_FIN, noelActif, type Pack, type ElementPack } from "@/app/lib/noel";
+
+const ANTON: React.CSSProperties = { fontFamily: "var(--font-anton), Anton, Impact, sans-serif" };
+const MANROPE = (w: number): React.CSSProperties => ({ fontFamily: "var(--font-manrope), Manrope, sans-serif", fontWeight: w });
+const RED = "#FE0000";
+const BLACK = "#0A0A0A";
+
+function Tuile({ e }: { e: ElementPack }) {
+  return (
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ aspectRatio: "1 / 1", background: "#fff", borderRadius: 6, border: "1px solid #ECECEC", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        {e.img ? (
+          <img src={e.img} alt={e.label} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
+        ) : (
+          <span style={{ ...MANROPE(700), fontSize: 10, letterSpacing: 1, textTransform: "uppercase", color: "rgba(0,0,0,0.3)", textAlign: "center", padding: 6 }}>Photo<br />à venir</span>
+        )}
+      </div>
+      <div style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", textAlign: "center", marginTop: 8, color: "rgba(0,0,0,0.6)" }}>{e.label}</div>
+    </div>
+  );
+}
+
+function CartePack({ pack, produit }: { pack: Pack; produit?: ShopifyProduct }) {
+  const { addToCart, loading } = useCart();
+  const variantes = produit?.variants.nodes ?? [];
+  const avecTailles = variantes.length > 1;
+  const [variantId, setVariantId] = useState<string | null>(variantes.length === 1 ? variantes[0].id : null);
+  const [ajoute, setAjoute] = useState(false);
+  const dispo = !!produit?.availableForSale;
+  const prix = produit ? Math.round(parseFloat(produit.priceRange.minVariantPrice.amount)) : pack.prix;
+
+  async function ajouter() {
+    if (!variantId) return;
+    await addToCart(variantId, 1);
+    setAjoute(true);
+    setTimeout(() => setAjoute(false), 1500);
+  }
+
+  return (
+    <div style={{ background: "#F6F4F0", color: BLACK, borderRadius: 10, padding: "20px 20px 22px", display: "flex", flexDirection: "column" }}>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 6 }}>
+        {pack.elements.map((e, i) => (
+          <div key={e.label} style={{ display: "contents" }}>
+            {i > 0 && <span style={{ ...ANTON, fontSize: 22, color: RED, alignSelf: "center", marginTop: -22 }}>+</span>}
+            <Tuile e={e} />
+          </div>
+        ))}
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, margin: "18px 0 14px" }}>
+        <h3 style={{ ...ANTON, fontSize: 24, lineHeight: 1, textTransform: "uppercase" }}>{pack.nom}</h3>
+        <span style={{ ...ANTON, fontSize: 40, lineHeight: 0.9, color: RED, whiteSpace: "nowrap" }}>{prix} €</span>
+      </div>
+
+      {dispo && avecTailles && (
+        <div style={{ marginBottom: 12 }}>
+          <div style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 6, color: "rgba(0,0,0,0.55)" }}>Taille du tee</div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {variantes.map((v) => {
+              const t = v.selectedOptions.find((o) => o.name === "Taille" || o.name === "Size")?.value ?? v.title;
+              const actif = v.id === variantId;
+              return (
+                <button key={v.id} type="button" disabled={!v.availableForSale} onClick={() => setVariantId(v.id)}
+                  style={{ ...MANROPE(800), fontSize: 13, minWidth: 42, padding: "8px 10px", borderRadius: 6, cursor: v.availableForSale ? "pointer" : "not-allowed",
+                    border: `1.5px solid ${actif ? BLACK : "rgba(0,0,0,0.18)"}`, background: actif ? BLACK : "#fff", color: actif ? "#fff" : BLACK,
+                    opacity: v.availableForSale ? 1 : 0.35, textDecoration: v.availableForSale ? "none" : "line-through" }}>
+                  {t}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div style={{ flex: 1 }} />
+      {dispo ? (
+        <button type="button" onClick={ajouter} disabled={!variantId || loading} className="pill-btn pill-btn-red"
+          style={{ justifyContent: "center", padding: "14px 18px", fontSize: 14, border: "none", width: "100%", opacity: !variantId || loading ? 0.5 : 1, cursor: !variantId || loading ? "not-allowed" : "pointer" }}>
+          {ajoute ? "Ajouté ✓" : !variantId ? "Choisis ta taille" : "Ajouter au panier"}
+        </button>
+      ) : (
+        <div className="pill-btn" style={{ justifyContent: "center", padding: "14px 18px", fontSize: 14, background: "rgba(0,0,0,0.08)", color: "rgba(0,0,0,0.45)", cursor: "default" }}>
+          Bientôt disponible
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function NoelPacks({ produits }: { produits: ShopifyProduct[] }) {
+  const [actif, setActif] = useState(true);
+  useEffect(() => setActif(noelActif(Date.now())), []);
+  if (!actif) return null;
+
+  const fin = NOEL_FIN.getTime() - 86_400_000; // dernier jour inclus
+  const finTexte = new Date(fin).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" });
+
+  return (
+    <section id="packs-noel" style={{ background: BLACK, padding: "64px 24px 24px", scrollMarginTop: 80 }}>
+      <div className="noel-grid" style={{ maxWidth: 1200, margin: "0 auto", display: "grid", gridTemplateColumns: "0.9fr 1.6fr", gap: 28, alignItems: "stretch",
+        background: RED, borderRadius: 12, padding: 28, color: "#fff" }}>
+        <div style={{ display: "flex", flexDirection: "column", padding: "6px 4px" }}>
+          <span style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 3, textTransform: "uppercase" }}>· Offre de Noël</span>
+          <h2 style={{ ...ANTON, fontSize: "clamp(40px, 5vw, 68px)", lineHeight: 0.92, textTransform: "uppercase", margin: "12px 0 16px" }}>{NOEL_TITRE}</h2>
+          <p style={{ ...MANROPE(600), fontSize: 16, lineHeight: 1.6, maxWidth: 380 }}>{NOEL_EVENT}</p>
+          <p style={{ ...MANROPE(500), fontSize: 14, lineHeight: 1.6, opacity: 0.85, marginTop: 12, maxWidth: 380 }}>
+            Ta place pour la soirée et le merch de la capsule 10 ans, réunis dans un pack à glisser sous le sapin.
+          </p>
+          <div style={{ flex: 1, minHeight: 18 }} />
+          <span style={{ ...MANROPE(800), fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", background: "rgba(0,0,0,0.2)", alignSelf: "flex-start", padding: "8px 12px", borderRadius: 999 }}>
+            Jusqu&apos;au {finTexte}
+          </span>
+        </div>
+        <div className="noel-packs" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+          {PACKS.map((p) => (
+            <CartePack key={p.handle} pack={p} produit={produits.find((x) => x.handle === p.handle)} />
+          ))}
+        </div>
+      </div>
+      <style>{`
+        @media (max-width: 900px) { .noel-grid { grid-template-columns: 1fr !important; padding: 22px !important; } }
+        @media (max-width: 600px) { .noel-packs { grid-template-columns: 1fr !important; } #packs-noel { padding: 40px 14px 16px !important; } }
+      `}</style>
+    </section>
+  );
+}

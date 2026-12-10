@@ -126,7 +126,7 @@ export default function EuroLeagueSection() {
         <Emissions />
 
         {/* Les matchs du mois : vignettes officielles */}
-        <div className="el-matchs" style={{ display: "grid", gridTemplateColumns: matchsActifs ? "0.75fr 1.125fr 1.125fr" : "1fr", gap: 12, marginTop: 28, background: "#161616", borderRadius: 10, padding: 14, alignItems: "stretch" }}>
+        <div className="el-matchs" style={{ display: "grid", gridTemplateColumns: matchsActifs ? `0.75fr ${"1.125fr ".repeat(MATCHS.length).trim()}` : "1fr", gap: 12, marginTop: 28, background: "#161616", borderRadius: 10, padding: 14, alignItems: "stretch" }}>
           <div style={{ padding: "10px 8px 6px", display: "flex", flexDirection: "column" }}>
             <span style={{ ...EYEBROW, color: "#FED000" }}>· En live et gratuit</span>
             <h3 style={CARTE_TITRE}>Les matchs du mois</h3>

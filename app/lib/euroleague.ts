@@ -4,7 +4,6 @@
 export type MatchEL = { date: string; jour: string; affiche: string; heure: string; comp: "EuroLeague" | "EuroCup"; iso: string; visuel?: string };
 
 export const MATCHS: MatchEL[] = [
-  { date: "9 déc.", jour: "Mercredi", affiche: "Tofaş – Bourg-en-Bresse", heure: "17h45", comp: "EuroCup", iso: "2026-12-09T17:45:00+01:00", visuel: "/media/euroleague/matchs/2026-12-09-tofas-bourg-v2.jpg" },
   { date: "11 déc.", jour: "Vendredi", affiche: "Olympiakos – Panathinaïkos", heure: "20h00", comp: "EuroLeague", iso: "2026-12-11T20:00:00+01:00", visuel: "/media/euroleague/matchs/2026-12-11-olympiakos-panathinaikos.jpg" },
 ];
 /** Après cette date, la pop-up ne s'affiche plus et la section annonce « prochains matchs bientôt ». */

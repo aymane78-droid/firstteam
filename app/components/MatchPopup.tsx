@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { MATCHS, MATCHS_FIN, YOUTUBE_URL, TWITCH_URL } from "../lib/euroleague";
+import { noelActif } from "../lib/noel";
 
 const ANTON: React.CSSProperties = { fontFamily: "var(--font-anton), Anton, Impact, sans-serif" };
 const MANROPE = (w: number): React.CSSProperties => ({ fontFamily: "var(--font-manrope), Manrope, sans-serif", fontWeight: w });
@@ -19,6 +20,7 @@ export default function MatchPopup() {
 
   useEffect(() => {
     if (Date.now() > +FIN) return;
+    if (noelActif(Date.now())) return; // pendant l'offre de Noël, c'est la pop-up Noël qui s'affiche
     if (PAGES_SANS_POPUP.some((p) => pathname?.startsWith(p))) return;
     try { if (sessionStorage.getItem(CLE)) return; } catch {}
     const t = setTimeout(() => setOuvert(true), 1200);
@@ -42,7 +44,7 @@ export default function MatchPopup() {
     <div role="dialog" aria-modal="true" aria-labelledby="ft-popup-titre" onClick={fermer}
       style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20, animation: "ftPopFond .25s ease-out" }}>
       <div onClick={(e) => e.stopPropagation()}
-        style={{ position: "relative", width: "100%", maxWidth: 720, maxHeight: "92vh", overflowY: "auto", background: "#0A0A0A", color: "#fff", borderRadius: 10, overflow: "hidden", boxShadow: "0 30px 80px rgba(0,0,0,0.5)", animation: "ftPopCarte .35s ease-out" }}>
+        style={{ position: "relative", width: "100%", maxWidth: MATCHS.length > 1 ? 720 : 520, maxHeight: "92vh", overflowY: "auto", background: "#0A0A0A", color: "#fff", borderRadius: 10, overflow: "hidden", boxShadow: "0 30px 80px rgba(0,0,0,0.5)", animation: "ftPopCarte .35s ease-out" }}>
         <div style={{ display: "flex", height: 5 }}>
           <div style={{ flex: 1, background: "#FE0000" }} /><div style={{ flex: 1, background: "#FED000" }} /><div style={{ flex: 1, background: "#002EFE" }} />
         </div>
@@ -55,7 +57,7 @@ export default function MatchPopup() {
           <h2 id="ft-popup-titre" style={{ ...ANTON, fontSize: "clamp(30px, 7vw, 40px)", lineHeight: 0.95, textTransform: "uppercase", margin: "10px 40px 22px 0" }}>
             Les prochains matchs <span style={{ color: "#FED000" }}>EuroLeague / EuroCup</span>
           </h2>
-          <div className="ft-popup-matchs" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 22 }}>
+          <div className="ft-popup-matchs" style={{ display: "grid", gridTemplateColumns: `repeat(${MATCHS.length}, 1fr)`, gap: 12, marginBottom: 22 }}>
             {MATCHS.map((m) => (
               <div key={m.affiche}>
                 {m.visuel ? (
