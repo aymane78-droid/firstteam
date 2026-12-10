@@ -27,4 +27,7 @@ export const PACKS: Pack[] = [
   { handle: "pack-noel-casquette-tee-place", nom: "Casquette + tee + place", prix: 79, elements: [CASQUETTE, TEE, PLACE] },
 ];
 
-export const noelActif = (now: number) => now >= +NOEL_DEBUT && now < +NOEL_FIN;
+/** Interrupteur : false = offre privée (visible seulement via l'aperçu /shop/apercu-noel?k=…). Passer à true au lancement. */
+export const NOEL_PUBLIC = false;
+
+export const noelActif = (now: number) => NOEL_PUBLIC && now >= +NOEL_DEBUT && now < +NOEL_FIN;

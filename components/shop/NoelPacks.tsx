@@ -92,9 +92,9 @@ function CartePack({ pack, produit }: { pack: Pack; produit?: ShopifyProduct }) 
   );
 }
 
-export default function NoelPacks({ produits }: { produits: ShopifyProduct[] }) {
+export default function NoelPacks({ produits, apercu = false }: { produits: ShopifyProduct[]; apercu?: boolean }) {
   const [actif, setActif] = useState(true);
-  useEffect(() => setActif(noelActif(Date.now())), []);
+  useEffect(() => setActif(apercu || noelActif(Date.now())), [apercu]);
   if (!actif) return null;
 
   const fin = NOEL_FIN.getTime() - 86_400_000; // dernier jour inclus
