@@ -47,3 +47,6 @@ media-originaux
 # quiz de soirée : questions + réponses (jamais sur GitHub) et données locales de test
 quiz-config.local.json
 .quiz-data
+
+# pages privées : fichiers envoyés dans Vercel Blob, jamais dans le dépôt public
+/.prive/
