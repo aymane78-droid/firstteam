@@ -12,7 +12,7 @@ const MANROPE = (w: number): React.CSSProperties => ({ fontFamily: "var(--font-m
 
 const FIN = MATCHS_FIN; // après le dernier match, la pop-up ne s'affiche plus
 const CLE = "ft-popup-matchs-dec26";
-const PAGES_SANS_POPUP = ["/quiz", "/tombola"];
+const PAGES_SANS_POPUP = ["/quiz", "/tombola", "/compte"];
 
 export default function MatchPopup() {
   const pathname = usePathname();

@@ -1,0 +1,339 @@
+"use client";
+// Espace « Mon compte » : connexion par code email → création du profil → tableau de bord.
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
+const ANTON: React.CSSProperties = { fontFamily: "var(--font-anton), Anton, Impact, sans-serif" };
+const MANROPE = (w: number): React.CSSProperties => ({ fontFamily: "var(--font-manrope), Manrope, sans-serif", fontWeight: w });
+const RED = "#FE0000";
+const YELLOW = "#FED000";
+const BLACK = "#0A0A0A";
+const EYEBROW: React.CSSProperties = { ...MANROPE(800), fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: RED };
+
+type CompteVue = { email: string; prenom: string; pseudo: string; news: boolean; complet: boolean; cree: string };
+type Jeu = { jeu: string; titre: string; date: string; points?: number; rang?: number };
+
+const champ: React.CSSProperties = { ...MANROPE(600), fontSize: 16, width: "100%", padding: "14px 16px", borderRadius: 8, border: "1.5px solid rgba(255,255,255,0.18)", background: "#151515", color: "#fff", outline: "none" };
+const label: React.CSSProperties = { ...MANROPE(800), fontSize: 12, display: "block", marginBottom: 6, color: "rgba(255,255,255,0.8)" };
+
+async function api(url: string, body?: unknown) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body ?? {}) });
+  const d = await r.json().catch(() => ({}));
+  return { ok: r.ok && d.ok, message: d.message as string | undefined, data: d };
+}
+
+function Liseré() {
+  return (
+    <div style={{ display: "flex", height: 5 }}>
+      <div style={{ flex: 1, background: RED }} /><div style={{ flex: 1, background: YELLOW }} /><div style={{ flex: 1, background: "#002EFE" }} />
+    </div>
+  );
+}
+
+function Carte({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
+  return <div style={{ background: "#121212", border: "1px solid #222", borderRadius: 12, overflow: "hidden", ...style }}>{children}</div>;
+}
+
+function Erreur({ m }: { m: string }) {
+  return m ? <p role="alert" style={{ ...MANROPE(700), fontSize: 14, color: "#FF5A5A", margin: "0 0 14px" }}>{m}</p> : null;
+}
+
+/* ---------- Connexion : email puis code ---------- */
+function Connexion({ disponible, onConnecte }: { disponible: boolean; onConnecte: (nouveau: boolean) => void }) {
+  const [etape, setEtape] = useState<"email" | "code">("email");
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [erreur, setErreur] = useState("");
+  const [envoi, setEnvoi] = useState(false);
+  const [attente, setAttente] = useState(0);
+  const codeRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => { if (attente <= 0) return; const t = setTimeout(() => setAttente(attente - 1), 1000); return () => clearTimeout(t); }, [attente]);
+  useEffect(() => { if (etape === "code") codeRef.current?.focus(); }, [etape]);
+
+  async function demander(e?: React.FormEvent) {
+    e?.preventDefault();
+    setErreur(""); setEnvoi(true);
+    const r = await api("/api/compte/code", { email });
+    setEnvoi(false);
+    if (!r.ok) { setErreur(r.message ?? "Petit souci, réessaie."); return; }
+    setEtape("code"); setCode(""); setAttente(30);
+  }
+
+  async function verifier(e?: React.FormEvent) {
+    e?.preventDefault();
+    setErreur(""); setEnvoi(true);
+    const r = await api("/api/compte/verifier", { email, code });
+    setEnvoi(false);
+    if (!r.ok) { setErreur(r.message ?? "Code incorrect."); return; }
+    onConnecte(!!r.data.nouveau);
+  }
+
+  return (
+    <Carte style={{ maxWidth: 460, margin: "0 auto" }}>
+      <Liseré />
+      <div style={{ padding: "32px 30px 30px" }}>
+        <span style={EYEBROW}>· Mon compte</span>
+        <h1 style={{ ...ANTON, fontSize: "clamp(36px, 8vw, 48px)", lineHeight: 0.95, textTransform: "uppercase", margin: "12px 0 12px" }}>
+          {etape === "email" ? <>Connecte-<span style={{ color: YELLOW }}>toi</span></> : <>Vérifie tes <span style={{ color: YELLOW }}>emails</span></>}
+        </h1>
+        {etape === "email" ? (
+          <>
+            <p style={{ ...MANROPE(500), fontSize: 15, lineHeight: 1.6, color: "rgba(255,255,255,0.7)", marginBottom: 24 }}>
+              Pas de mot de passe : on t&apos;envoie un code par email. Pas encore de compte ? Il se crée tout seul.
+            </p>
+            {!disponible && <p style={{ ...MANROPE(700), fontSize: 14, color: YELLOW, marginBottom: 16 }}>Les comptes ouvrent très bientôt.</p>}
+            <form onSubmit={demander}>
+              <label style={{ display: "block", marginBottom: 16 }}>
+                <span style={label}>Ton email</span>
+                <input type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} style={champ} disabled={!disponible} />
+              </label>
+              <Erreur m={erreur} />
+              <button type="submit" disabled={envoi || !disponible} className="pill-btn pill-btn-red"
+                style={{ width: "100%", justifyContent: "center", padding: "15px 20px", fontSize: 15, border: "none", opacity: envoi || !disponible ? 0.5 : 1 }}>
+                {envoi ? "Envoi…" : "Recevoir mon code"}
+              </button>
+            </form>
+          </>
+        ) : (
+          <>
+            <p style={{ ...MANROPE(500), fontSize: 15, lineHeight: 1.6, color: "rgba(255,255,255,0.7)", marginBottom: 24 }}>
+              On vient d&apos;envoyer un code à 6 chiffres à <strong style={{ color: "#fff" }}>{email}</strong>. Il est valable 10 minutes (pense à regarder dans les spams).
+            </p>
+            <form onSubmit={verifier}>
+              <label style={{ display: "block", marginBottom: 16 }}>
+                <span style={label}>Code reçu</span>
+                <input ref={codeRef} required inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}
+                  onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 6); setCode(v); }}
+                  style={{ ...champ, ...ANTON, fontSize: 34, letterSpacing: 12, textAlign: "center", padding: "12px 16px" }} />
+              </label>
+              <Erreur m={erreur} />
+              <button type="submit" disabled={envoi || code.length !== 6} className="pill-btn pill-btn-red"
+                style={{ width: "100%", justifyContent: "center", padding: "15px 20px", fontSize: 15, border: "none", opacity: envoi || code.length !== 6 ? 0.5 : 1 }}>
+                {envoi ? "Vérification…" : "Me connecter"}
+              </button>
+            </form>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginTop: 18, flexWrap: "wrap" }}>
+              <button type="button" onClick={() => { setEtape("email"); setErreur(""); }} style={{ ...MANROPE(700), fontSize: 13, color: "rgba(255,255,255,0.65)", background: "none", border: "none", padding: 0, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 }}>
+                Changer d&apos;email
+              </button>
+              <button type="button" disabled={attente > 0 || envoi} onClick={() => demander()} style={{ ...MANROPE(700), fontSize: 13, color: attente > 0 ? "rgba(255,255,255,0.35)" : YELLOW, background: "none", border: "none", padding: 0, cursor: attente > 0 ? "default" : "pointer", textDecoration: "underline", textUnderlineOffset: 3 }}>
+                {attente > 0 ? `Renvoyer un code (${attente} s)` : "Renvoyer un code"}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </Carte>
+  );
+}
+
+/* ---------- Profil : création ou modification ---------- */
+function FormProfil({ compte, creation, onFini }: { compte: CompteVue; creation: boolean; onFini: () => void }) {
+  const [prenom, setPrenom] = useState(compte.prenom);
+  const [pseudo, setPseudo] = useState(compte.pseudo);
+  const [news, setNews] = useState(compte.news);
+  const [reglement, setReglement] = useState(false);
+  const [erreur, setErreur] = useState("");
+  const [envoi, setEnvoi] = useState(false);
+  const [ok, setOk] = useState(false);
+
+  async function enregistrer(e: React.FormEvent) {
+    e.preventDefault();
+    setErreur(""); setEnvoi(true); setOk(false);
+    const r = await api("/api/compte/profil", { prenom, pseudo, news, reglement });
+    setEnvoi(false);
+    if (!r.ok) { setErreur(r.message ?? "Petit souci, réessaie."); return; }
+    setOk(true);
+    onFini();
+  }
+
+  const bloque = envoi || (creation && !reglement);
+  return (
+    <form onSubmit={enregistrer}>
+      <div className="cpt-2col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 14, alignItems: "end" }}>
+        <label style={{ display: "block" }}>
+          <span style={label}>Prénom</span>
+          <input required autoComplete="given-name" maxLength={40} value={prenom} onChange={(e) => setPrenom(e.target.value)} style={champ} />
+        </label>
+        <label style={{ display: "block" }}>
+          <span style={label}>Pseudo <span style={{ fontWeight: 500, color: "rgba(255,255,255,0.45)" }}>(public)</span></span>
+          <input required maxLength={20} value={pseudo} onChange={(e) => setPseudo(e.target.value.replace(/\s/g, ""))} style={champ} />
+        </label>
+      </div>
+      <label style={{ display: "flex", gap: 10, alignItems: "flex-start", marginBottom: 12, cursor: "pointer" }}>
+        <input type="checkbox" checked={news} onChange={(e) => setNews(e.target.checked)} style={{ marginTop: 3, width: 18, height: 18, accentColor: RED, flexShrink: 0 }} />
+        <span style={{ ...MANROPE(500), fontSize: 14, lineHeight: 1.5, color: "rgba(255,255,255,0.8)" }}>
+          Je veux recevoir les news First Team par email (jeux, événements, drops). Désinscription en un clic.
+        </span>
+      </label>
+      {creation && (
+        <label style={{ display: "flex", gap: 10, alignItems: "flex-start", marginBottom: 18, cursor: "pointer" }}>
+          <input type="checkbox" checked={reglement} onChange={(e) => setReglement(e.target.checked)} style={{ marginTop: 3, width: 18, height: 18, accentColor: RED, flexShrink: 0 }} />
+          <span style={{ ...MANROPE(500), fontSize: 14, lineHeight: 1.5, color: "rgba(255,255,255,0.8)" }}>
+            J&apos;accepte que First Team garde mon email et mon profil pour gérer mon compte et mes participations aux jeux, et me contacte si je gagne.{" "}
+            <Link href="/confidentialite" target="_blank" style={{ color: YELLOW }}>En savoir plus</Link>
+          </span>
+        </label>
+      )}
+      <Erreur m={erreur} />
+      <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", marginTop: creation ? 0 : 6 }}>
+        <button type="submit" disabled={bloque} className="pill-btn pill-btn-red"
+          style={{ justifyContent: "center", padding: "14px 26px", fontSize: 15, border: "none", opacity: bloque ? 0.5 : 1, ...(creation ? { width: "100%" } : {}) }}>
+          {envoi ? "Enregistrement…" : creation ? "Créer mon compte" : "Enregistrer"}
+        </button>
+        {ok && !creation && <span style={{ ...MANROPE(700), fontSize: 14, color: YELLOW }}>Enregistré ✓</span>}
+      </div>
+    </form>
+  );
+}
+
+/* ---------- Tableau de bord ---------- */
+function TableauDeBord({ compte, jeux, onChange }: { compte: CompteVue; jeux: Jeu[]; onChange: () => void }) {
+  const router = useRouter();
+  const [suppr, setSuppr] = useState(false);
+  const [confirm, setConfirm] = useState("");
+  const [erreur, setErreur] = useState("");
+  const depuis = compte.cree ? new Date(compte.cree).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }) : "";
+
+  async function deconnexion() {
+    await api("/api/compte/deconnexion");
+    router.refresh();
+  }
+  async function supprimer() {
+    setErreur("");
+    const r = await api("/api/compte/supprimer", { confirmation: confirm });
+    if (!r.ok) { setErreur(r.message ?? "Petit souci, réessaie."); return; }
+    router.refresh();
+  }
+
+  return (
+    <div style={{ maxWidth: 960, margin: "0 auto" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap", marginBottom: 28 }}>
+        <div>
+          <span style={EYEBROW}>· Mon compte</span>
+          <h1 style={{ ...ANTON, fontSize: "clamp(40px, 7vw, 72px)", lineHeight: 0.92, textTransform: "uppercase", margin: "12px 0 8px" }}>
+            Salut <span style={{ color: YELLOW }}>{compte.prenom}</span>
+          </h1>
+          <p style={{ ...MANROPE(600), fontSize: 14, color: "rgba(255,255,255,0.55)" }}>@{compte.pseudo}{depuis ? ` · membre depuis ${depuis}` : ""}</p>
+        </div>
+        <button type="button" onClick={deconnexion} className="pill-btn" style={{ background: "transparent", color: "#fff", border: "1.5px solid rgba(255,255,255,0.3)", padding: "11px 20px", fontSize: 13 }}>
+          Se déconnecter
+        </button>
+      </div>
+
+      <div className="cpt-grid" style={{ display: "grid", gridTemplateColumns: "1.15fr 1fr", gap: 16, alignItems: "start" }}>
+        {/* Participations */}
+        <Carte>
+          <div style={{ padding: "24px 24px 26px" }}>
+            <span style={{ ...EYEBROW, color: YELLOW }}>· Mes jeux</span>
+            <h2 style={{ ...ANTON, fontSize: 30, textTransform: "uppercase", lineHeight: 1, margin: "10px 0 16px" }}>Mes participations</h2>
+            {jeux.length ? (
+              <div style={{ display: "grid", gap: 8 }}>
+                {jeux.map((j, i) => (
+                  <div key={i} style={{ display: "flex", alignItems: "center", gap: 14, background: "rgba(255,255,255,0.05)", borderRadius: 8, padding: "12px 14px" }}>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ ...ANTON, fontSize: 18, textTransform: "uppercase", lineHeight: 1.1 }}>{j.titre}</div>
+                      <div style={{ ...MANROPE(600), fontSize: 12, color: "rgba(255,255,255,0.5)", marginTop: 3 }}>{new Date(j.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</div>
+                    </div>
+                    {j.points !== undefined && <div style={{ textAlign: "right" }}><div style={{ ...ANTON, fontSize: 24, color: YELLOW, lineHeight: 1 }}>{j.points} pts</div>{j.rang ? <div style={{ ...MANROPE(700), fontSize: 12, color: "rgba(255,255,255,0.55)" }}>{j.rang}e</div> : null}</div>}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div style={{ border: "1.5px dashed rgba(255,255,255,0.15)", borderRadius: 10, padding: "26px 20px", textAlign: "center" }}>
+                <div style={{ ...ANTON, fontSize: 22, textTransform: "uppercase", marginBottom: 6 }}>Rien pour l&apos;instant</div>
+                <p style={{ ...MANROPE(500), fontSize: 14, lineHeight: 1.6, color: "rgba(255,255,255,0.6)" }}>
+                  Tes pronos, quiz et concours First Team apparaîtront ici, avec tes points et ton classement.
+                </p>
+              </div>
+            )}
+          </div>
+        </Carte>
+
+        {/* Profil */}
+        <div style={{ display: "grid", gap: 16 }}>
+          <Carte>
+            <div style={{ padding: "24px 24px 26px" }}>
+              <span style={EYEBROW}>· Profil</span>
+              <h2 style={{ ...ANTON, fontSize: 30, textTransform: "uppercase", lineHeight: 1, margin: "10px 0 6px" }}>Mes infos</h2>
+              <p style={{ ...MANROPE(600), fontSize: 13, color: "rgba(255,255,255,0.5)", marginBottom: 18 }}>{compte.email}</p>
+              <FormProfil compte={compte} creation={false} onFini={onChange} />
+            </div>
+          </Carte>
+
+          <Carte>
+            <div style={{ padding: "20px 24px 22px" }}>
+              {!suppr ? (
+                <button type="button" onClick={() => setSuppr(true)} style={{ ...MANROPE(700), fontSize: 13, color: "rgba(255,255,255,0.55)", background: "none", border: "none", padding: 0, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 }}>
+                  Supprimer mon compte
+                </button>
+              ) : (
+                <>
+                  <p style={{ ...MANROPE(600), fontSize: 14, lineHeight: 1.6, color: "rgba(255,255,255,0.8)", marginBottom: 12 }}>
+                    Ton compte, ton profil et tes participations seront effacés définitivement. Tape <strong>SUPPRIMER</strong> pour confirmer.
+                  </p>
+                  <input value={confirm} onChange={(e) => setConfirm(e.target.value)} style={{ ...champ, marginBottom: 12 }} />
+                  <Erreur m={erreur} />
+                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                    <button type="button" onClick={supprimer} disabled={confirm !== "SUPPRIMER"} className="pill-btn"
+                      style={{ background: "#B00000", color: "#fff", border: "none", padding: "11px 20px", fontSize: 13, opacity: confirm === "SUPPRIMER" ? 1 : 0.4 }}>
+                      Supprimer définitivement
+                    </button>
+                    <button type="button" onClick={() => { setSuppr(false); setConfirm(""); }} className="pill-btn" style={{ background: "transparent", color: "#fff", border: "1.5px solid rgba(255,255,255,0.3)", padding: "11px 20px", fontSize: 13 }}>
+                      Annuler
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </Carte>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Page ---------- */
+export default function CompteClient({ compte, jeux, disponible, retour }: { compte: CompteVue | null; jeux: Jeu[]; disponible: boolean; retour: string | null }) {
+  const router = useRouter();
+  const apresConnexion = () => router.refresh();
+  const profilFini = () => { if (retour) router.push(retour); else router.refresh(); };
+
+  let contenu: React.ReactNode;
+  if (!compte) {
+    contenu = <Connexion disponible={disponible} onConnecte={apresConnexion} />;
+  } else if (!compte.complet) {
+    contenu = (
+      <Carte style={{ maxWidth: 560, margin: "0 auto" }}>
+        <Liseré />
+        <div style={{ padding: "32px 30px 30px" }}>
+          <span style={EYEBROW}>· Bienvenue</span>
+          <h1 style={{ ...ANTON, fontSize: "clamp(36px, 8vw, 48px)", lineHeight: 0.95, textTransform: "uppercase", margin: "12px 0 10px" }}>
+            Crée ton <span style={{ color: YELLOW }}>profil</span>
+          </h1>
+          <p style={{ ...MANROPE(500), fontSize: 15, lineHeight: 1.6, color: "rgba(255,255,255,0.7)", marginBottom: 22 }}>
+            Connecté avec <strong style={{ color: "#fff" }}>{compte.email}</strong>. Plus qu&apos;une étape : ton prénom et le pseudo qui apparaîtra dans les classements.
+          </p>
+          <FormProfil compte={compte} creation onFini={profilFini} />
+        </div>
+      </Carte>
+    );
+  } else {
+    contenu = <TableauDeBord compte={compte} jeux={jeux} onChange={() => router.refresh()} />;
+  }
+
+  // Connecté avec un profil complet et une page de retour : on y renvoie directement.
+  useEffect(() => { if (compte?.complet && retour) router.replace(retour); }, [compte?.complet, retour, router]);
+
+  return (
+    <main style={{ background: BLACK, color: "#fff", minHeight: "100vh", padding: "120px 20px 100px" }}>
+      {contenu}
+      <style>{`
+        @media (max-width: 820px) { .cpt-grid { grid-template-columns: 1fr !important; } }
+        @media (max-width: 560px) { .cpt-2col { grid-template-columns: 1fr !important; } }
+      `}</style>
+    </main>
+  );
+}

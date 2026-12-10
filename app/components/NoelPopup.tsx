@@ -11,7 +11,7 @@ const MANROPE = (w: number): React.CSSProperties => ({ fontFamily: "var(--font-m
 const RED = "#FE0000";
 
 const CLE = "ft-popup-noel-26";
-const PAGES_SANS_POPUP = ["/quiz", "/tombola", "/shop"];
+const PAGES_SANS_POPUP = ["/quiz", "/tombola", "/shop", "/compte"];
 
 export default function NoelPopup() {
   const pathname = usePathname();
