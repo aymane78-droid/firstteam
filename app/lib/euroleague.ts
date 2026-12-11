@@ -9,6 +9,15 @@ export const MATCHS: MatchEL[] = [
 /** Après cette date, la pop-up ne s'affiche plus et la section annonce « prochains matchs bientôt ». */
 export const MATCHS_FIN = new Date("2026-12-11T22:30:00+01:00");
 
+/** Match en direct : pendant ce créneau, la pop-up devient un lecteur YouTube qui lance le live. */
+export const LIVE = {
+  debut: new Date("2026-12-11T20:00:00+01:00"),
+  fin: new Date("2026-12-11T22:10:00+01:00"),
+  videoId: "ovo3JSQfrnQ",
+  url: "https://www.youtube.com/live/ovo3JSQfrnQ",
+  affiche: "Panathinaikos vs Olympiakos",
+};
+
 export const PLAYLIST_ELF = "PLI9s14Epw0gI"; // EuroLeague & Friends
 export const PLAYLIST_MATCHS = "PLfCQwYExYNoU"; // matchs EuroLeague / EuroCup en live sur First Team
 
