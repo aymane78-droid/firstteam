@@ -127,11 +127,7 @@ export default function NoelPacks({ produits, apercu = false }: { produits: Shop
         background: RED, borderRadius: 12, padding: 28, color: "#fff" }}>
         <div style={{ display: "flex", flexDirection: "column", padding: "6px 4px" }}>
           <span style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 3, textTransform: "uppercase" }}>· Offre de Noël</span>
-          <h2 style={{ ...ANTON, fontSize: "clamp(40px, 5vw, 68px)", lineHeight: 0.92, textTransform: "uppercase", margin: "12px 0 16px" }}>{NOEL_TITRE}</h2>
-          <p style={{ ...MANROPE(600), fontSize: 16, lineHeight: 1.6, maxWidth: 380 }}>{NOEL_EVENT}</p>
-          <p style={{ ...MANROPE(500), fontSize: 14, lineHeight: 1.6, opacity: 0.85, marginTop: 12, maxWidth: 380 }}>
-            Ta place pour la soirée et le merch de la capsule 10 ans, réunis dans un pack à glisser sous le sapin.
-          </p>
+          <h2 style={{ ...ANTON, fontSize: "clamp(40px, 5vw, 68px)", lineHeight: 0.92, textTransform: "uppercase", margin: "12px 0 6px" }}>{NOEL_TITRE}</h2>
           <div style={{ position: "relative", maxWidth: 420, margin: "22px 0 6px" }}>
             <img src={NOEL_PHOTO} alt="L'équipe First Team sur scène lors de la première soirée des 10 ans" loading="lazy"
               style={{ display: "block", width: "100%", aspectRatio: "4 / 3", objectFit: "cover", borderRadius: 8, boxShadow: "0 18px 40px rgba(0,0,0,0.3)" }} />
@@ -143,10 +139,18 @@ export default function NoelPacks({ produits, apercu = false }: { produits: Shop
             Jusqu&apos;au {finTexte}
           </span>
         </div>
-        <div className="noel-packs" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-          {PACKS.map((p) => (
-            <CartePack key={p.handle} pack={p} produit={produits.find((x) => x.handle === p.handle)} />
-          ))}
+        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          <div className="noel-texte" style={{ padding: "6px 4px 0" }}>
+            <p style={{ ...MANROPE(600), fontSize: 16, lineHeight: 1.6, maxWidth: 640 }}>{NOEL_EVENT}</p>
+            <p style={{ ...MANROPE(500), fontSize: 14, lineHeight: 1.6, opacity: 0.85, marginTop: 6, maxWidth: 640 }}>
+              Ta place pour la soirée et le merch de la capsule 10 ans, réunis dans un pack à glisser sous le sapin.
+            </p>
+          </div>
+          <div className="noel-packs" style={{ flex: 1, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+            {PACKS.map((p) => (
+              <CartePack key={p.handle} pack={p} produit={produits.find((x) => x.handle === p.handle)} />
+            ))}
+          </div>
         </div>
       </div>
       <style>{`
