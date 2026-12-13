@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import type { ShopifyProduct } from "@/lib/shopify-queries";
-import { PACKS, NOEL_TITRE, NOEL_EVENT, NOEL_FIN, NOEL_TICKET, noelActif, type Pack, type ElementPack } from "@/app/lib/noel";
+import { PACKS, NOEL_TITRE, NOEL_EVENT, NOEL_FIN, NOEL_TICKET, NOEL_PHOTO, noelActif, valeurPack, type Pack, type ElementPack } from "@/app/lib/noel";
 
 const ANTON: React.CSSProperties = { fontFamily: "var(--font-anton), Anton, Impact, sans-serif" };
 const MANROPE = (w: number): React.CSSProperties => ({ fontFamily: "var(--font-manrope), Manrope, sans-serif", fontWeight: w });
@@ -34,6 +34,7 @@ function CartePack({ pack, produit }: { pack: Pack; produit?: ShopifyProduct }) 
   const [ajoute, setAjoute] = useState(false);
   const dispo = !!produit?.availableForSale;
   const prix = produit ? Math.round(parseFloat(produit.priceRange.minVariantPrice.amount)) : pack.prix;
+  const valeur = valeurPack(pack);
 
   async function ajouter() {
     if (!variantId) return;
@@ -52,10 +53,30 @@ function CartePack({ pack, produit }: { pack: Pack; produit?: ShopifyProduct }) 
           </div>
         ))}
       </div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, margin: "18px 0 14px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, margin: "18px 0 6px" }}>
         <h3 style={{ ...ANTON, fontSize: 24, lineHeight: 1, textTransform: "uppercase" }}>{pack.nom}</h3>
-        <span style={{ ...ANTON, fontSize: 40, lineHeight: 0.9, color: RED, whiteSpace: "nowrap" }}>{prix} €</span>
+        <div style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+          {valeur > prix && <div style={{ ...MANROPE(700), fontSize: 14, color: "rgba(0,0,0,0.45)", textDecoration: "line-through", marginBottom: 2 }}>{valeur} €</div>}
+          <span style={{ ...ANTON, fontSize: 40, lineHeight: 0.9, color: RED }}>{prix} €</span>
+        </div>
       </div>
+      {valeur > prix && (
+        <span style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 1, textTransform: "uppercase", alignSelf: "flex-start", background: BLACK, color: "#fff", padding: "5px 10px", borderRadius: 999 }}>
+          Tu économises {valeur - prix} €
+        </span>
+      )}
+      <ul style={{ listStyle: "none", padding: 0, margin: "14px 0 16px", borderTop: "1px solid rgba(0,0,0,0.1)" }}>
+        {pack.elements.map((e) => (
+          <li key={e.label} style={{ display: "flex", gap: 10, alignItems: "baseline", padding: "8px 0", borderBottom: "1px solid rgba(0,0,0,0.1)" }}>
+            <span style={{ ...MANROPE(800), color: RED, fontSize: 12 }}>✓</span>
+            <span style={{ ...MANROPE(600), fontSize: 13, lineHeight: 1.4, flex: 1 }}>{e.detail}</span>
+            <span style={{ ...MANROPE(700), fontSize: 12, color: "rgba(0,0,0,0.45)", whiteSpace: "nowrap" }}>{e.valeur} €</span>
+          </li>
+        ))}
+        <li style={{ display: "flex", justifyContent: "space-between", padding: "8px 0 0", ...MANROPE(800), fontSize: 12, letterSpacing: 1, textTransform: "uppercase", color: "rgba(0,0,0,0.55)" }}>
+          <span>Valeur à l&apos;unité</span><span>{valeur} €</span>
+        </li>
+      </ul>
 
       {dispo && avecTailles && (
         <div style={{ marginBottom: 12 }}>
@@ -111,8 +132,12 @@ export default function NoelPacks({ produits, apercu = false }: { produits: Shop
           <p style={{ ...MANROPE(500), fontSize: 14, lineHeight: 1.6, opacity: 0.85, marginTop: 12, maxWidth: 380 }}>
             Ta place pour la soirée et le merch de la capsule 10 ans, réunis dans un pack à glisser sous le sapin.
           </p>
-          <img src={NOEL_TICKET} alt="Ticket de la soirée des 10 ans de First Team, le 26 mars à 21h au République" loading="lazy" className="noel-ticket"
-            style={{ display: "block", width: "100%", maxWidth: 420, height: "auto", margin: "22px 0 6px", borderRadius: 4, transform: "rotate(-3deg)", boxShadow: "0 18px 40px rgba(0,0,0,0.35)" }} />
+          <div style={{ position: "relative", maxWidth: 420, margin: "22px 0 6px" }}>
+            <img src={NOEL_PHOTO} alt="L'équipe First Team sur scène lors de la première soirée des 10 ans" loading="lazy"
+              style={{ display: "block", width: "100%", aspectRatio: "4 / 3", objectFit: "cover", borderRadius: 8, boxShadow: "0 18px 40px rgba(0,0,0,0.3)" }} />
+            <img src={NOEL_TICKET} alt="Ticket de la soirée des 10 ans de First Team, le 26 mars à 21h au République" loading="lazy" className="noel-ticket"
+              style={{ display: "block", width: "92%", height: "auto", margin: "-14% 0 0 4%", position: "relative", transform: "rotate(-3deg)", filter: "drop-shadow(0 16px 26px rgba(0,0,0,0.45))" }} />
+          </div>
           <div style={{ flex: 1, minHeight: 18 }} />
           <span style={{ ...MANROPE(800), fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", background: "rgba(0,0,0,0.2)", alignSelf: "flex-start", padding: "8px 12px", borderRadius: 999 }}>
             Jusqu&apos;au {finTexte}

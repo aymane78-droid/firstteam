@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { PACKS, NOEL_EVENT, NOEL_TICKET, noelActif } from "../lib/noel";
+import { PACKS, NOEL_EVENT, NOEL_TICKET, NOEL_PHOTO, noelActif, valeurPack } from "../lib/noel";
 
 const ANTON: React.CSSProperties = { fontFamily: "var(--font-anton), Anton, Impact, sans-serif" };
 const MANROPE = (w: number): React.CSSProperties => ({ fontFamily: "var(--font-manrope), Manrope, sans-serif", fontWeight: w });
@@ -47,16 +47,18 @@ export default function NoelPopup() {
           <div style={{ flex: 1, background: "#FE0000" }} /><div style={{ flex: 1, background: "#FED000" }} /><div style={{ flex: 1, background: "#002EFE" }} />
         </div>
         <button onClick={fermer} aria-label="Fermer"
-          style={{ position: "absolute", top: 16, right: 14, width: 36, height: 36, borderRadius: 18, border: "none", background: "rgba(255,255,255,0.1)", color: "#fff", fontSize: 20, lineHeight: 1, cursor: "pointer" }}>
+          style={{ position: "absolute", top: 16, right: 14, width: 36, height: 36, borderRadius: 18, border: "none", background: "rgba(0,0,0,0.55)", color: "#fff", fontSize: 20, lineHeight: 1, cursor: "pointer" }}>
           ×
         </button>
-        <div style={{ padding: "30px 30px 28px" }}>
+        <img src={NOEL_PHOTO} alt="L'équipe First Team sur scène lors de la première soirée des 10 ans"
+          style={{ display: "block", width: "100%", height: "clamp(130px, 22vh, 190px)", objectFit: "cover", objectPosition: "50% 25%" }} />
+        <div style={{ padding: "26px 30px 28px" }}>
           <span style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: RED }}>· Offre de Noël</span>
           <h2 id="ft-noel-titre" style={{ ...ANTON, fontSize: "clamp(30px, 7vw, 42px)", lineHeight: 0.95, textTransform: "uppercase", margin: "10px 40px 14px 0" }}>
             Ta place pour les <span style={{ color: "#FED000" }}>10 ans de First Team</span> + le merch
           </h2>
           <img src={NOEL_TICKET} alt="Ticket de la soirée des 10 ans de First Team, le 26 mars à 21h au République"
-            style={{ display: "block", width: "100%", height: "auto", borderRadius: 4, margin: "4px 0 18px", transform: "rotate(-2deg)", boxShadow: "0 14px 34px rgba(0,0,0,0.55)" }} />
+            style={{ display: "block", width: "88%", height: "auto", margin: "2px auto 16px", transform: "rotate(-2deg)", filter: "drop-shadow(0 14px 24px rgba(0,0,0,0.6))" }} />
           <p style={{ ...MANROPE(500), fontSize: 15, lineHeight: 1.6, color: "rgba(255,255,255,0.75)", marginBottom: 20 }}>{NOEL_EVENT}</p>
 
           <div style={{ display: "grid", gap: 10, marginBottom: 22 }}>
@@ -71,7 +73,10 @@ export default function NoelPopup() {
                   ))}
                 </div>
                 <span style={{ ...ANTON, fontSize: 19, lineHeight: 1.05, textTransform: "uppercase", flex: 1 }}>{p.nom}</span>
-                <span style={{ ...ANTON, fontSize: 30, lineHeight: 1, color: RED, whiteSpace: "nowrap" }}>{p.prix} €</span>
+                <span style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                  <span style={{ display: "block", ...MANROPE(700), fontSize: 12, color: "rgba(255,255,255,0.45)", textDecoration: "line-through" }}>{valeurPack(p)} €</span>
+                  <span style={{ ...ANTON, fontSize: 30, lineHeight: 1, color: RED }}>{p.prix} €</span>
+                </span>
               </div>
             ))}
           </div>

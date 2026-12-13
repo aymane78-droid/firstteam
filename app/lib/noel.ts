@@ -14,20 +14,26 @@ export const NOEL_EVENT = "L'épisode 2 des 10 ans de First Team, en live avec v
 /** Illustration de la soirée : le ticket (rendu numérique propre, 26 mars 2027 · 21h00 · Le République). */
 export const NOEL_TICKET = "/media/shop/noel/ticket-10-ans.png";
 
+/** Photo de la 1re soirée des 10 ans (sur scène), illustration de l'encadré et de la pop-up. */
+export const NOEL_PHOTO = "/media/shop/noel/soiree-10-ans.jpg";
+
 export const PACK_PREFIXE = "pack-noel";
 
-export type ElementPack = { label: string; img: string | null; cover?: boolean };
+export type ElementPack = { label: string; img: string | null; cover?: boolean; detail: string; valeur: number };
 export type Pack = { handle: string; nom: string; prix: number; elements: ElementPack[] };
 
 // Visuels sur fond blanc (la place : partie gauche du ticket). casquette : détourée par IA (SAM) d’une photo mannequin.
-const CASQUETTE: ElementPack = { label: "Casquette", img: "/media/shop/noel/casquette.png" };
-const TEE: ElementPack = { label: "Tee", img: "/media/shop/noel/tee.jpg" };
-const PLACE: ElementPack = { label: "Place", img: "/media/shop/noel/ticket-carre.jpg", cover: true };
+const CASQUETTE: ElementPack = { label: "Casquette", img: "/media/shop/noel/casquette.png", detail: "Casquette capsule 10 ans", valeur: 35 };
+const TEE: ElementPack = { label: "Tee", img: "/media/shop/noel/tee.jpg", detail: "Tee capsule 10 ans, taille au choix", valeur: 39 };
+const PLACE: ElementPack = { label: "Place", img: "/media/shop/noel/ticket-carre.jpg", cover: true, detail: "1 place pour la soirée des 10 ans · 26 mars, 21h, Le République", valeur: 25 };
 
 export const PACKS: Pack[] = [
   { handle: "pack-noel-casquette-place", nom: "Casquette + place", prix: 49, elements: [CASQUETTE, PLACE] },
   { handle: "pack-noel-casquette-tee-place", nom: "Casquette + tee + place", prix: 79, elements: [CASQUETTE, TEE, PLACE] },
 ];
+
+/** Valeur des éléments achetés séparément (prix du Shop + place à 25 €). */
+export const valeurPack = (p: Pack) => p.elements.reduce((t, e) => t + e.valeur, 0);
 
 /** Interrupteur : false = offre privée (visible seulement via l'aperçu /shop/apercu-noel?k=…). Passer à true au lancement. */
 export const NOEL_PUBLIC = false;
