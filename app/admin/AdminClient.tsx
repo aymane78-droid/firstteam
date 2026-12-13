@@ -11,7 +11,7 @@ const BLACK = "#0A0A0A";
 const EYEBROW: React.CSSProperties = { ...MANROPE(800), fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: RED };
 
 type Ligne = { id: string; email: string; prenom: string; pseudo: string; news: boolean; cree: string; vu: string; complet: boolean; jeux: number };
-type Etat = { base: boolean; email: boolean; shop: { ok: boolean; info: string } };
+type Etat = { base: boolean; email: boolean; shop: { ok: boolean; info: string }; bigTicket: number };
 
 const jour = (iso: string) => (iso ? iso.slice(0, 10) : "");
 const dateFr = (iso: string) => (iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" }) : "—");
@@ -134,6 +134,7 @@ export default function AdminClient({ cle, comptes, etat }: { cle: string; compt
             <Voyant ok={etat.base} titre="Base de comptes (Upstash)" info={etat.base ? "OK" : "Non joignable"} />
             <Voyant ok={etat.email} titre="Envoi des codes (Resend)" info={etat.email ? "Clé en place" : "RESEND_API_KEY manquante"} />
             <Voyant ok={etat.shop.ok} titre="Mes commandes (Shopify)" info={etat.shop.info} />
+            <Voyant ok={etat.bigTicket > 0} titre="Big Ticket · Christmas Edition" info={`${etat.bigTicket} Big Ticket${etat.bigTicket > 1 ? "s" : ""} enregistré${etat.bigTicket > 1 ? "s" : ""}`} />
           </div>
         </div>
 

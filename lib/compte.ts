@@ -4,6 +4,7 @@
 import { createHmac, randomInt, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { redis, enObjet } from "./redis";
+import { BT_EDITION } from "@/app/lib/big-ticket";
 
 const SECRET = process.env.AUTH_SECRET || `ft-compte:${process.env.BLOB_READ_WRITE_TOKEN ?? "dev-local"}`;
 const hmac = (s: string) => createHmac("sha256", SECRET).update(s).digest("base64url");
@@ -120,7 +121,7 @@ export async function supprimerParId(id: string) {
   const [h] = await redis([["HGETALL", kUser(id)]]);
   const u = enObjet(h);
   if (!u.email) return false;
-  await redis([["DEL", kUser(id), `${P}u:${id}:jeux`], ...(u.pseudo ? [["DEL", kPseudo(u.pseudo)] as (string | number)[]] : [])]);
+  await redis([["DEL", kUser(id), `${P}u:${id}:jeux`], ["HDEL", `${P}bt:${BT_EDITION}:pronos`, id], ...(u.pseudo ? [["DEL", kPseudo(u.pseudo)] as (string | number)[]] : [])]);
   return true;
 }
 
@@ -152,7 +153,7 @@ export async function listerComptes(): Promise<LigneAdmin[]> {
 
 /** Supprime le compte et ses données (RGPD). Les participations aux jeux seront ajoutées ici. */
 export async function supprimerCompte(c: Compte) {
-  await redis([["DEL", kUser(c.id), `${P}u:${c.id}:jeux`], ...(c.pseudo ? [["DEL", kPseudo(c.pseudo)] as (string | number)[]] : [])]);
+  await redis([["DEL", kUser(c.id), `${P}u:${c.id}:jeux`], ["HDEL", `${P}bt:${BT_EDITION}:pronos`, c.id], ...(c.pseudo ? [["DEL", kPseudo(c.pseudo)] as (string | number)[]] : [])]);
 }
 
 /** Participations aux jeux (liste JSON), alimentée par les jeux eux-mêmes (Big Ticket, quiz…). */
