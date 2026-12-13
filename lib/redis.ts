@@ -41,6 +41,11 @@ function memExec(c: Cmd): unknown {
     case "SMEMBERS": return e?.v instanceof Set ? [...e.v] : [];
     case "RPUSH": { const l = Array.isArray(e?.v) ? e.v : []; l.push(...a); mem.set(k, { v: l }); return l.length; }
     case "LRANGE": return Array.isArray(e?.v) ? e.v.slice() : [];
+    case "LLEN": return Array.isArray(e?.v) ? e.v.length : 0;
+    case "SCAN": {
+      const mi = a.indexOf("MATCH"); const re = new RegExp("^" + (mi >= 0 ? a[mi + 1] : "*").replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");
+      return ["0", [...mem.keys()].filter((key) => re.test(key) && vivant(key))];
+    }
   }
   return null;
 }

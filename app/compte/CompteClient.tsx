@@ -189,6 +189,82 @@ function FormProfil({ compte, creation, onFini }: { compte: CompteVue; creation:
   );
 }
 
+/* ---------- Mes commandes (Shop) ---------- */
+type Commande = { numero: string; date: string; total: string; paiement: string; livraison: string; suivi: string | null; statutUrl: string | null;
+  articles: { titre: string; variante: string | null; quantite: number; image: string | null }[] };
+
+function MesCommandes() {
+  const [etat, setEtat] = useState<"charge" | "ok" | "off" | "erreur">("charge");
+  const [liste, setListe] = useState<Commande[]>([]);
+  useEffect(() => {
+    fetch("/api/compte/commandes").then((r) => r.json()).then((d) => {
+      if (!d.ok) { setEtat("erreur"); return; }
+      if (!d.branche) { setEtat("off"); return; }
+      setListe(d.commandes); setEtat("ok");
+    }).catch(() => setEtat("erreur"));
+  }, []);
+
+  const vide = (titre: string, texte: string, cta?: boolean) => (
+    <div style={{ border: "1.5px dashed rgba(255,255,255,0.15)", borderRadius: 10, padding: "26px 20px", textAlign: "center" }}>
+      <div style={{ ...ANTON, fontSize: 22, textTransform: "uppercase", marginBottom: 6 }}>{titre}</div>
+      <p style={{ ...MANROPE(500), fontSize: 14, lineHeight: 1.6, color: "rgba(255,255,255,0.6)", marginBottom: cta ? 16 : 0 }}>{texte}</p>
+      {cta && <Link href="/shop" className="pill-btn pill-btn-red" style={{ padding: "11px 20px", fontSize: 13 }}>Voir le Shop →</Link>}
+    </div>
+  );
+
+  return (
+    <Carte>
+      <div style={{ padding: "24px 24px 26px" }}>
+        <span style={{ ...EYEBROW, color: YELLOW }}>· Shop</span>
+        <h2 style={{ ...ANTON, fontSize: 30, textTransform: "uppercase", lineHeight: 1, margin: "10px 0 16px" }}>Mes commandes</h2>
+        {etat === "charge" && <p style={{ ...MANROPE(600), fontSize: 14, color: "rgba(255,255,255,0.5)" }}>Chargement…</p>}
+        {etat === "off" && vide("Bientôt ici", "Tes commandes du Shop First Team apparaîtront ici avec leur suivi.")}
+        {etat === "erreur" && vide("Oups", "Impossible d'afficher tes commandes pour le moment, réessaie plus tard.")}
+        {etat === "ok" && !liste.length && vide("Aucune commande", "Les commandes passées avec ton adresse email apparaîtront ici.", true)}
+        {etat === "ok" && liste.length > 0 && (
+          <div style={{ display: "grid", gap: 10 }}>
+            {liste.map((c) => (
+              <div key={c.numero} style={{ background: "rgba(255,255,255,0.05)", borderRadius: 8, padding: "14px 14px 12px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
+                  <div>
+                    <span style={{ ...ANTON, fontSize: 18, textTransform: "uppercase" }}>Commande {c.numero}</span>
+                    <span style={{ ...MANROPE(600), fontSize: 12, color: "rgba(255,255,255,0.5)", marginLeft: 10 }}>{new Date(c.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</span>
+                  </div>
+                  <span style={{ ...ANTON, fontSize: 20, color: YELLOW }}>{c.total}</span>
+                </div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "8px 0 10px" }}>
+                  {[c.paiement, c.livraison].map((t, i) => (
+                    <span key={i} style={{ ...MANROPE(800), fontSize: 10.5, letterSpacing: 1, textTransform: "uppercase", padding: "4px 9px", borderRadius: 999,
+                      background: t === "Expédiée" ? "rgba(70,200,120,0.18)" : t === "Annulée" ? "rgba(255,90,90,0.18)" : "rgba(255,255,255,0.1)",
+                      color: t === "Expédiée" ? "#6EE29A" : t === "Annulée" ? "#FF8A8A" : "rgba(255,255,255,0.8)" }}>{t}</span>
+                  ))}
+                </div>
+                <div style={{ display: "grid", gap: 6 }}>
+                  {c.articles.map((a, i) => (
+                    <div key={i} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <span style={{ width: 38, height: 38, borderRadius: 4, background: "#fff", overflow: "hidden", flexShrink: 0 }}>
+                        {a.image && <img src={a.image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
+                      </span>
+                      <span style={{ ...MANROPE(600), fontSize: 13, lineHeight: 1.35, flex: 1 }}>{a.titre}{a.variante ? <span style={{ color: "rgba(255,255,255,0.5)" }}> · {a.variante}</span> : null}</span>
+                      <span style={{ ...MANROPE(700), fontSize: 12, color: "rgba(255,255,255,0.55)" }}>×{a.quantite}</span>
+                    </div>
+                  ))}
+                </div>
+                {(c.suivi || c.statutUrl) && (
+                  <div style={{ display: "flex", gap: 14, marginTop: 12 }}>
+                    {c.suivi && <a href={c.suivi} target="_blank" rel="noopener noreferrer" style={{ ...MANROPE(800), fontSize: 13, color: YELLOW }}>Suivre le colis ↗</a>}
+                    {c.statutUrl && <a href={c.statutUrl} target="_blank" rel="noopener noreferrer" style={{ ...MANROPE(700), fontSize: 13, color: "rgba(255,255,255,0.7)" }}>Détail de la commande ↗</a>}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </Carte>
+  );
+}
+
 /* ---------- Tableau de bord ---------- */
 function TableauDeBord({ compte, jeux, onChange }: { compte: CompteVue; jeux: Jeu[]; onChange: () => void }) {
   const router = useRouter();
@@ -224,6 +300,7 @@ function TableauDeBord({ compte, jeux, onChange }: { compte: CompteVue; jeux: Je
       </div>
 
       <div className="cpt-grid" style={{ display: "grid", gridTemplateColumns: "1.15fr 1fr", gap: 16, alignItems: "start" }}>
+        <div style={{ display: "grid", gap: 16 }}>
         {/* Participations */}
         <Carte>
           <div style={{ padding: "24px 24px 26px" }}>
@@ -251,6 +328,8 @@ function TableauDeBord({ compte, jeux, onChange }: { compte: CompteVue; jeux: Je
             )}
           </div>
         </Carte>
+        <MesCommandes />
+        </div>
 
         {/* Profil */}
         <div style={{ display: "grid", gap: 16 }}>

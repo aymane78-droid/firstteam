@@ -62,7 +62,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
         if (cartId) {
           updated = await addLinesToCart(cartId, [line]);
         } else {
-          updated = await createCart([line]);
+          // Client connecté à son compte First Team : son email est prérempli au paiement,
+          // pour que la commande apparaisse ensuite dans « Mes commandes ».
+          const email = await fetch("/api/compte/profil").then((r) => r.json()).then((d) => d?.compte?.email as string | undefined).catch(() => undefined);
+          updated = await createCart([line], email);
           localStorage.setItem(STORAGE_KEY, updated.id);
           setCartId(updated.id);
         }

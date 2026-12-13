@@ -15,7 +15,7 @@ const SECTIONS: { titre: string; texte: string[] }[] = [
   { titre: "Qui est responsable de tes données ?", texte: ["First Team, éditeur du site firstteam-group.com. Pour toute question : contact@first-team.fr."] },
   { titre: "Ce que l'on collecte", texte: [
     "Si tu crées un compte : ton email, ton prénom, ton pseudo, ton choix de recevoir ou non nos news, et tes participations aux jeux (pronos, réponses, points, classements).",
-    "Si tu commandes sur le Shop : les informations nécessaires à la commande, traitées par notre boutique Shopify.",
+    "Si tu commandes sur le Shop : les informations nécessaires à la commande, traitées par notre boutique Shopify. Si tu es connecté, tes commandes passées avec le même email s'affichent dans « Mes commandes » (lues chez Shopify, pas recopiées).",
     "Sur tout le site : des statistiques de visite anonymes (pages vues, pays, type d'appareil), mesurées sans cookie publicitaire.",
   ] },
   { titre: "Pourquoi", texte: [

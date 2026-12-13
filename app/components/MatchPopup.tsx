@@ -17,7 +17,7 @@ const CLE_LIVE = "ft-popup-live-2026-12-11"; // clé à part : ceux qui ont ferm
 function enLive(t: number) {
   return t >= +LIVE.debut && t < +LIVE.fin;
 }
-const PAGES_SANS_POPUP = ["/quiz", "/tombola", "/compte"];
+const PAGES_SANS_POPUP = ["/quiz", "/tombola", "/compte", "/admin"];
 
 export default function MatchPopup() {
   const pathname = usePathname();

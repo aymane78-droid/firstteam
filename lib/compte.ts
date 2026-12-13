@@ -51,10 +51,10 @@ export async function verifierCode(email: string, code: string): Promise<{ r: Re
   const a = Buffer.from(String(attendu)), b = Buffer.from(hmac(`code:${id}:${code.trim()}`));
   if (a.length !== b.length || !timingSafeEqual(a, b)) return { r: "invalide" };
 
-  await redis([["DEL", `${P}code:${id}`, `${P}essais:${id}`]]);
+  await redis([["DEL", `${P}code:${id}`, `${P}essais:${id}`], ["HSET", kUser(id), "vu", new Date().toISOString()]]);
   const [cree] = await redis([["HGET", kUser(id), "cree"]]);
   if (!cree) {
-    await redis([["HSET", kUser(id), "email", email, "cree", new Date().toISOString(), "sv", "1", "news", "0"]]);
+    await redis([["HSET", kUser(id), "email", email, "cree", new Date().toISOString(), "vu", new Date().toISOString(), "sv", "1", "news", "0"]]);
     return { r: "ok", id, nouveau: true };
   }
   return { r: "ok", id, nouveau: false };
@@ -113,6 +113,41 @@ export async function majProfil(c: Compte, d: { prenom: string; pseudo: string; 
   }
   await redis([["HSET", kUser(c.id), "prenom", prenom, "pseudo", pseudo, "news", d.news ? "1" : "0", "maj", new Date().toISOString()]]);
   return "ok";
+}
+
+/** Supprime un compte par son id (page admin). */
+export async function supprimerParId(id: string) {
+  const [h] = await redis([["HGETALL", kUser(id)]]);
+  const u = enObjet(h);
+  if (!u.email) return false;
+  await redis([["DEL", kUser(id), `${P}u:${id}:jeux`], ...(u.pseudo ? [["DEL", kPseudo(u.pseudo)] as (string | number)[]] : [])]);
+  return true;
+}
+
+export type LigneAdmin = { id: string; email: string; prenom: string; pseudo: string; news: boolean; cree: string; vu: string; complet: boolean; jeux: number };
+
+/** Tous les comptes (page admin). Parcourt les clés ft:u:<id> par paquets. */
+export async function listerComptes(): Promise<LigneAdmin[]> {
+  const ids: string[] = [];
+  let curseur = "0";
+  for (let tour = 0; tour < 200; tour++) {
+    const [r] = await redis([["SCAN", curseur, "MATCH", `${P}u:*`, "COUNT", 1000]]);
+    const [suivant, cles] = r as [string, string[]];
+    for (const k of cles) { const id = k.slice(`${P}u:`.length); if (!id.includes(":")) ids.push(id); }
+    curseur = String(suivant);
+    if (curseur === "0") break;
+  }
+  const lignes: LigneAdmin[] = [];
+  for (let i = 0; i < ids.length; i += 200) {
+    const lot = ids.slice(i, i + 200);
+    const res = await redis(lot.flatMap((id) => [["HGETALL", kUser(id)], ["LLEN", `${P}u:${id}:jeux`]] as (string | number)[][]));
+    lot.forEach((id, j) => {
+      const u = enObjet(res[j * 2]);
+      if (!u.email) return;
+      lignes.push({ id, email: u.email, prenom: u.prenom ?? "", pseudo: u.pseudo ?? "", news: u.news === "1", cree: u.cree ?? "", vu: u.vu ?? u.cree ?? "", complet: !!(u.prenom && u.pseudo), jeux: Number(res[j * 2 + 1] ?? 0) });
+    });
+  }
+  return lignes.sort((a, b) => b.cree.localeCompare(a.cree));
 }
 
 /** Supprime le compte et ses données (RGPD). Les participations aux jeux seront ajoutées ici. */

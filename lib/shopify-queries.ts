@@ -225,10 +225,10 @@ export async function getCart(cartId: string): Promise<Cart | null> {
   return data?.cart ?? null;
 }
 
-export async function createCart(lines: CartLineInput[]): Promise<Cart> {
+export async function createCart(lines: CartLineInput[], email?: string): Promise<Cart> {
   const { data, errors } = await storefront.request<{
     cartCreate: { cart: Cart; userErrors: { field: string; message: string }[] };
-  }>(CREATE_CART, { variables: { input: { lines } } });
+  }>(CREATE_CART, { variables: { input: { lines, ...(email ? { buyerIdentity: { email } } : {}) } } });
   assertNoErrors(errors);
   if (data?.cartCreate.userErrors.length) {
     throw new Error(data.cartCreate.userErrors[0].message);
