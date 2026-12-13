@@ -19,8 +19,8 @@ export const PACK_PREFIXE = "pack-noel";
 export type ElementPack = { label: string; img: string | null; cover?: boolean };
 export type Pack = { handle: string; nom: string; prix: number; elements: ElementPack[] };
 
-// Visuels sur fond blanc (la place : partie gauche du ticket). null = « photo à venir » (casquette : à fournir).
-const CASQUETTE: ElementPack = { label: "Casquette", img: null };
+// Visuels sur fond blanc (la place : partie gauche du ticket). casquette : détourée d'une photo mannequin (MERCH10-25).
+const CASQUETTE: ElementPack = { label: "Casquette", img: "/media/shop/noel/casquette.png" };
 const TEE: ElementPack = { label: "Tee", img: "/media/shop/noel/tee.jpg" };
 const PLACE: ElementPack = { label: "Place", img: "/media/shop/noel/ticket-carre.jpg", cover: true };
 
