@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { PACKS, NOEL_EVENT, noelActif } from "../lib/noel";
+import { PACKS, NOEL_EVENT, NOEL_TICKET, noelActif } from "../lib/noel";
 
 const ANTON: React.CSSProperties = { fontFamily: "var(--font-anton), Anton, Impact, sans-serif" };
 const MANROPE = (w: number): React.CSSProperties => ({ fontFamily: "var(--font-manrope), Manrope, sans-serif", fontWeight: w });
@@ -55,6 +55,8 @@ export default function NoelPopup() {
           <h2 id="ft-noel-titre" style={{ ...ANTON, fontSize: "clamp(30px, 7vw, 42px)", lineHeight: 0.95, textTransform: "uppercase", margin: "10px 40px 14px 0" }}>
             Ta place pour les <span style={{ color: "#FED000" }}>10 ans de First Team</span> + le merch
           </h2>
+          <img src={NOEL_TICKET} alt="Ticket de la soirée des 10 ans de First Team, le 26 mars à 21h au République"
+            style={{ display: "block", width: "100%", height: "auto", borderRadius: 4, margin: "4px 0 18px", transform: "rotate(-2deg)", boxShadow: "0 14px 34px rgba(0,0,0,0.55)" }} />
           <p style={{ ...MANROPE(500), fontSize: 15, lineHeight: 1.6, color: "rgba(255,255,255,0.75)", marginBottom: 20 }}>{NOEL_EVENT}</p>
 
           <div style={{ display: "grid", gap: 10, marginBottom: 22 }}>
@@ -63,7 +65,7 @@ export default function NoelPopup() {
                 <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
                   {p.elements.map((e) => (
                     <span key={e.label} style={{ width: e.img ? 40 : 54, height: 40, borderRadius: 4, background: "#fff", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      {e.img ? <img src={e.img} alt="" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                      {e.img ? <img src={e.img} alt="" style={{ width: "100%", height: "100%", objectFit: e.cover ? "cover" : "contain" }} />
                         : <span style={{ ...MANROPE(800), fontSize: 7.5, letterSpacing: 0, textTransform: "uppercase", color: "rgba(0,0,0,0.45)" }}>{e.label}</span>}
                     </span>
                   ))}

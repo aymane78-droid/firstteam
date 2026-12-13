@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import type { ShopifyProduct } from "@/lib/shopify-queries";
-import { PACKS, NOEL_TITRE, NOEL_EVENT, NOEL_FIN, noelActif, type Pack, type ElementPack } from "@/app/lib/noel";
+import { PACKS, NOEL_TITRE, NOEL_EVENT, NOEL_FIN, NOEL_TICKET, noelActif, type Pack, type ElementPack } from "@/app/lib/noel";
 
 const ANTON: React.CSSProperties = { fontFamily: "var(--font-anton), Anton, Impact, sans-serif" };
 const MANROPE = (w: number): React.CSSProperties => ({ fontFamily: "var(--font-manrope), Manrope, sans-serif", fontWeight: w });
@@ -16,7 +16,7 @@ function Tuile({ e }: { e: ElementPack }) {
     <div style={{ flex: 1, minWidth: 0 }}>
       <div style={{ aspectRatio: "1 / 1", background: "#fff", borderRadius: 6, border: "1px solid #ECECEC", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
         {e.img ? (
-          <img src={e.img} alt={e.label} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
+          <img src={e.img} alt={e.label} loading="lazy" style={{ width: "100%", height: "100%", objectFit: e.cover ? "cover" : "contain", display: "block" }} />
         ) : (
           <span style={{ ...MANROPE(700), fontSize: 10, letterSpacing: 1, textTransform: "uppercase", color: "rgba(0,0,0,0.3)", textAlign: "center", padding: 6 }}>Photo<br />à venir</span>
         )}
@@ -111,6 +111,8 @@ export default function NoelPacks({ produits, apercu = false }: { produits: Shop
           <p style={{ ...MANROPE(500), fontSize: 14, lineHeight: 1.6, opacity: 0.85, marginTop: 12, maxWidth: 380 }}>
             Ta place pour la soirée et le merch de la capsule 10 ans, réunis dans un pack à glisser sous le sapin.
           </p>
+          <img src={NOEL_TICKET} alt="Ticket de la soirée des 10 ans de First Team, le 26 mars à 21h au République" loading="lazy" className="noel-ticket"
+            style={{ display: "block", width: "100%", maxWidth: 420, height: "auto", margin: "22px 0 6px", borderRadius: 4, transform: "rotate(-3deg)", boxShadow: "0 18px 40px rgba(0,0,0,0.35)" }} />
           <div style={{ flex: 1, minHeight: 18 }} />
           <span style={{ ...MANROPE(800), fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", background: "rgba(0,0,0,0.2)", alignSelf: "flex-start", padding: "8px 12px", borderRadius: 999 }}>
             Jusqu&apos;au {finTexte}
