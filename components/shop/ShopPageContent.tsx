@@ -15,10 +15,18 @@ import NoelPacks from "@/components/shop/NoelPacks";
 import { PACK_PREFIXE } from "@/app/lib/noel";
 import { getAllProducts } from "@/lib/shopify-queries";
 
+// Produits affichés « Sold Out » sur le site, quel que soit le stock Shopify (handles Shopify).
+// Pour remettre un produit en vente : le retirer de la liste (et vérifier son stock dans Shopify).
+const EPUISES = ["sweat-first-team-capsule-10-ans"];
+
 export default async function ShopPageContent({ noel }: { noel: "masque" | "visible" | "apercu" }) {
   let products: Awaited<ReturnType<typeof getAllProducts>> = [];
   try {
-    products = await getAllProducts();
+    products = (await getAllProducts()).map((p) =>
+      EPUISES.includes(p.handle)
+        ? { ...p, availableForSale: false, variants: { ...p.variants, nodes: p.variants.nodes.map((v) => ({ ...v, availableForSale: false })) } }
+        : p
+    );
   } catch {
     // fallback: ShopGrid affiche le message d'erreur
   }
@@ -26,7 +34,7 @@ export default async function ShopPageContent({ noel }: { noel: "masque" | "visi
   // La grille ne montre que ce qui est en vente (la collection 10 ans). L'ancienne collab est rappelée en bas (archive Champion).
   // Les packs de Noël ont leur propre encadré : on les retire de la grille.
   const packs = products.filter((p) => p.handle.startsWith(PACK_PREFIXE));
-  const enVente = products.filter((p) => p.availableForSale && !p.handle.startsWith(PACK_PREFIXE));
+  const enVente = products.filter((p) => (p.availableForSale || EPUISES.includes(p.handle)) && !p.handle.startsWith(PACK_PREFIXE));
 
   return (
     <main style={{ background: "#0A0A0A" }}>
