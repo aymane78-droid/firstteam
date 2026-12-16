@@ -108,6 +108,7 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
   const [stats, setStats] = useState(stats0);
   const [etat, setEtat] = useState<"" | "envoi" | "ok">("");
   const [erreur, setErreur] = useState("");
+  const [reglement, setReglement] = useState(false);
   const r = useRebours();
   const verrou = r.ferme;
 
@@ -192,7 +193,7 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
             <p style={{ ...MANROPE(500), fontSize: 16, lineHeight: 1.6, color: "rgba(255,255,255,0.75)", maxWidth: 540 }}>
               Pour chaque match, choisis le vainqueur et le meilleur marqueur. Tout se verrouille au premier coup d&apos;envoi, le 25 décembre à 18h. Le meilleur score repart avec le sweat First Team.
             </p>
-            <a href="#reglement" style={{ ...MANROPE(700), display: "inline-block", fontSize: 13, color: "rgba(255,255,255,0.6)", marginTop: 10, textDecoration: "underline", textUnderlineOffset: 3 }}>Lire le règlement</a>
+            <a href="#reglement" onClick={() => setReglement(true)} style={{ ...MANROPE(700), display: "inline-block", fontSize: 13, color: "rgba(255,255,255,0.6)", marginTop: 10, textDecoration: "underline", textUnderlineOffset: 3 }}>Lire le règlement</a>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 28, flexWrap: "wrap" }}>
               {r.pret && !r.ferme ? (
                 <><Case n={r.j} label="Jours" rouge /><Case n={r.h} label="Heures" /><Case n={r.m} label="Min" /><Case n={r.s} label="Sec" jaune /></>
@@ -282,7 +283,7 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
           <div style={{ padding: "8px 18px 18px" }}>
             {bouton({ width: "100%" })}
             {erreur && <p style={{ ...MANROPE(700), fontSize: 12, color: "#C00", marginTop: 8 }}>{erreur}</p>}
-            {!verrou && <p style={{ ...MANROPE(500), fontSize: 11.5, color: "#888", marginTop: 8, lineHeight: 1.5 }}>{compte ? "Modifiable jusqu'au 25 décembre, 18h. " : ""}En enregistrant, tu acceptes le <a href="#reglement" style={{ color: "#555", textDecoration: "underline" }}>règlement</a>.</p>}
+            {!verrou && <p style={{ ...MANROPE(500), fontSize: 11.5, color: "#888", marginTop: 8, lineHeight: 1.5 }}>{compte ? "Modifiable jusqu'au 25 décembre, 18h. " : ""}En enregistrant, tu acceptes le <a href="#reglement" onClick={() => setReglement(true)} style={{ color: "#555", textDecoration: "underline" }}>règlement</a>.</p>}
           </div>
         </aside>
       </section>
@@ -314,23 +315,29 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
         </div>
       </section>
 
-      {/* ---------- Règlement ---------- */}
+      {/* ---------- Règlement (menu déroulant) ---------- */}
       <section id="reglement" style={{ background: "#fff", color: BLACK, scrollMarginTop: 80 }}>
-        <div className="bt-regl" style={{ maxWidth: 900, margin: "0 auto", padding: "56px 80px 80px" }}>
-          <div style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: RED }}>Jeu gratuit sans obligation d&apos;achat</div>
-          <h2 style={{ ...ANTON, fontSize: "clamp(36px, 4.5vw, 48px)", lineHeight: 0.95, textTransform: "uppercase", margin: "10px 0 22px" }}>Règlement</h2>
-          <div style={{ borderTop: "1px solid #e5e5e5" }}>
-            {BT_REGLEMENT.map((a) => (
-              <details key={a.titre} style={{ borderBottom: "1px solid #e5e5e5" }}>
-                <summary style={{ ...MANROPE(800), fontSize: 15, padding: "16px 0", cursor: "pointer", listStyle: "none", display: "flex", justifyContent: "space-between", gap: 12 }}>
-                  {a.titre}<span aria-hidden style={{ color: RED }}>+</span>
-                </summary>
-                <div style={{ padding: "0 0 18px" }}>
-                  {a.paragraphes.map((t, i) => <p key={i} style={{ ...MANROPE(500), fontSize: 14, lineHeight: 1.7, color: "#333", marginBottom: 10 }}>{t}</p>)}
+        <div className="bt-regl" style={{ maxWidth: 900, margin: "0 auto", padding: "28px 80px 32px" }}>
+          <details open={reglement} onToggle={(e) => setReglement((e.target as HTMLDetailsElement).open)} style={{ border: "1.5px solid #e2e2e2", borderRadius: 12 }}>
+            <summary style={{ listStyle: "none", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, padding: "18px 22px" }}>
+              <span>
+                <span style={{ ...MANROPE(800), display: "block", fontSize: 10.5, letterSpacing: 2.5, textTransform: "uppercase", color: RED }}>Jeu gratuit sans obligation d&apos;achat</span>
+                <span style={{ ...ANTON, display: "block", fontSize: 26, textTransform: "uppercase", marginTop: 4 }}>Règlement du jeu</span>
+              </span>
+              <span aria-hidden style={{ ...MANROPE(800), fontSize: 13, color: BLACK, display: "flex", alignItems: "center", gap: 8, whiteSpace: "nowrap" }}>
+                {reglement ? "Fermer" : "Ouvrir"}
+                <span style={{ display: "inline-block", transform: reglement ? "rotate(180deg)" : "none", transition: "transform .2s", fontSize: 12 }}>▼</span>
+              </span>
+            </summary>
+            <div style={{ padding: "4px 22px 22px", borderTop: "1px solid #eee" }}>
+              {BT_REGLEMENT.map((art) => (
+                <div key={art.titre} style={{ paddingTop: 18 }}>
+                  <h3 style={{ ...MANROPE(800), fontSize: 14.5, margin: "0 0 8px" }}>{art.titre}</h3>
+                  {art.paragraphes.map((t, i) => <p key={i} style={{ ...MANROPE(500), fontSize: 13.5, lineHeight: 1.7, color: "#333", marginBottom: 8 }}>{t}</p>)}
                 </div>
-              </details>
-            ))}
-          </div>
+              ))}
+            </div>
+          </details>
         </div>
       </section>
 
@@ -353,7 +360,7 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
           .bt-ticket { display: none; }
           .bt-barre { display: flex !important; }
           .bt-bareme { grid-template-columns: 1fr !important; padding: 48px 20px 56px !important; }
-          .bt-regl { padding: 44px 20px 120px !important; }
+          .bt-regl { padding: 24px 14px 120px !important; }
         }
         @media (max-width: 700px) {
           .bt-row { grid-template-columns: 1fr !important; }
