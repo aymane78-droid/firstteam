@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Anton, Manrope, Inter, Roboto } from "next/font/google";
+import "./fonts.css"; // polices locales (app/fonts) : le build ne dépend plus de Google Fonts
 import "./globals.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -10,10 +10,6 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { CartProvider } from "@/context/CartContext";
 import CartDrawer from "@/components/CartDrawer";
 import { OrganizationJsonLd } from "./components/JsonLd";
-const anton = Anton({ subsets: ["latin"], weight: "400", variable: "--font-anton" });
-const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-manrope" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const roboto = Roboto({ subsets: ["latin"], weight: ["400", "700", "900"], variable: "--font-roboto-next" });
 
 export const metadata: Metadata = {
   title: "First Team — Le média basket de référence en France",
@@ -47,7 +43,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={`${anton.variable} ${manrope.variable} ${inter.variable} ${roboto.variable}`}>
+    <html lang="fr">
      <body className="min-h-screen antialiased">
         <OrganizationJsonLd />
         <CartProvider>

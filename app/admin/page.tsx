@@ -4,7 +4,8 @@ import { connection } from "next/server";
 import { isPrivateKey } from "@/lib/private-link";
 import { listerComptes } from "@/lib/compte";
 import { redisBranche } from "@/lib/redis";
-import { emailBranche } from "@/lib/email";
+import { emailBranche, cleEmailsDuJour, LIMITE_EMAILS_JOUR } from "@/lib/email";
+import { redis } from "@/lib/redis";
 import { testCommandes } from "@/lib/shopify-admin";
 import { nbJoueurs } from "@/lib/big-ticket-store";
 import AdminClient from "./AdminClient";
@@ -16,7 +17,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   await connection();
   const { k } = await searchParams;
   if (!isPrivateKey("admin", k)) notFound();
-  const [comptes, shop, bt] = await Promise.all([listerComptes().catch(() => null), testCommandes(), nbJoueurs().catch(() => 0)]);
+  const [comptes, shop, bt, mails] = await Promise.all([listerComptes().catch(() => null), testCommandes(), nbJoueurs().catch(() => 0), redis([["GET", cleEmailsDuJour()]]).then(([n]) => Number(n ?? 0)).catch(() => 0)]);
   return (
     <AdminClient
       cle={k!}
@@ -26,6 +27,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         email: emailBranche(),
         shop,
         bigTicket: bt,
+        emails: { jour: mails, limite: LIMITE_EMAILS_JOUR },
       }}
     />
   );

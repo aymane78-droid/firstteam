@@ -169,6 +169,9 @@ export default function NoelPacks({ produits, apercu = false }: { produits: Shop
             <p style={{ ...MANROPE(500), fontSize: 14, lineHeight: 1.6, opacity: 0.85, marginTop: 6, maxWidth: 640 }}>
               Ta place pour la soirée et ta pièce de la capsule 10 ans, réunies dans un pack à glisser sous le sapin.
             </p>
+            <p style={{ ...MANROPE(600), fontSize: 13, lineHeight: 1.55, marginTop: 10, maxWidth: 640, background: "rgba(0,0,0,0.18)", borderRadius: 8, padding: "9px 12px", display: "inline-block" }}>
+              Pas de billet papier : tu es ajouté à la liste des invités, et ton email de confirmation de commande est ta preuve à l&apos;entrée.
+            </p>
           </div>
           <div className="noel-packs" style={{ flex: 1, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
             {PACKS.map((p) => (

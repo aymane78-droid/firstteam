@@ -11,7 +11,7 @@ const BLACK = "#0A0A0A";
 const EYEBROW: React.CSSProperties = { ...MANROPE(800), fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: RED };
 
 type Ligne = { id: string; email: string; prenom: string; pseudo: string; news: boolean; cree: string; vu: string; complet: boolean; jeux: number };
-type Etat = { base: boolean; email: boolean; shop: { ok: boolean; info: string }; bigTicket: number };
+type Etat = { base: boolean; email: boolean; shop: { ok: boolean; info: string }; bigTicket: number; emails: { jour: number; limite: number } };
 
 const jour = (iso: string) => (iso ? iso.slice(0, 10) : "");
 const dateFr = (iso: string) => (iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" }) : "—");
@@ -132,7 +132,8 @@ export default function AdminClient({ cle, comptes, etat }: { cle: string; compt
           <div style={{ background: "#121212", border: "1px solid #222", borderRadius: 12, padding: "18px 20px", display: "grid", gap: 12, alignContent: "start" }}>
             <div style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", color: "rgba(255,255,255,0.55)" }}>Branchements</div>
             <Voyant ok={etat.base} titre="Base de comptes (Upstash)" info={etat.base ? "OK" : "Non joignable"} />
-            <Voyant ok={etat.email} titre="Envoi des codes (Resend)" info={etat.email ? "Clé en place" : "RESEND_API_KEY manquante"} />
+            <Voyant ok={etat.email && etat.emails.jour < etat.emails.limite * 0.8} titre="Envoi des codes (Resend)"
+              info={!etat.email ? "RESEND_API_KEY manquante" : `${etat.emails.jour} / ${etat.emails.limite} emails envoyés aujourd'hui${etat.emails.jour >= etat.emails.limite * 0.8 ? " · bientôt la limite : passer Resend en Pro" : ""}`} />
             <Voyant ok={etat.shop.ok} titre="Mes commandes (Shopify)" info={etat.shop.info} />
             <Voyant ok={etat.bigTicket > 0} titre="Big Ticket · Christmas Edition" info={`${etat.bigTicket} Big Ticket${etat.bigTicket > 1 ? "s" : ""} enregistré${etat.bigTicket > 1 ? "s" : ""}`} />
           </div>

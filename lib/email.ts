@@ -1,7 +1,11 @@
 // Envoi d'emails transactionnels (code de connexion) via Resend (https://resend.com), sans dépendance.
 // Variables : RESEND_API_KEY et COMPTE_EMAIL_FROM (ex. "First Team <compte@first-team.fr>", domaine vérifié dans Resend).
 // Sans clé : en local avec COMPTE_TEST=1, le code est affiché dans le terminal ; en production, l'envoi échoue.
-import { MODE_TEST } from "./redis";
+import { MODE_TEST, redis } from "./redis";
+
+/** Clé du compteur d'emails envoyés aujourd'hui (jour de Paris) : la formule gratuite de Resend est limitée à 100 / jour. */
+export const cleEmailsDuJour = () => `ft:emails:${new Date().toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" })}`;
+export const LIMITE_EMAILS_JOUR = Number(process.env.RESEND_LIMITE_JOUR ?? 100);
 
 const KEY = process.env.RESEND_API_KEY;
 const FROM = process.env.COMPTE_EMAIL_FROM || "First Team <onboarding@resend.dev>";
@@ -31,6 +35,7 @@ export async function envoyerCode(email: string, code: string): Promise<boolean>
       headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from: FROM, to: [email], subject: `Ton code First Team : ${code}`, html, text: `Ton code First Team : ${code} (valable 10 minutes).` }),
     });
+    if (r.ok) await redis([["INCR", cleEmailsDuJour()], ["EXPIRE", cleEmailsDuJour(), 3 * 86400]]).catch(() => {});
     return r.ok;
   } catch {
     return false;
