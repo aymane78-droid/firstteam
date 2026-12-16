@@ -55,7 +55,7 @@ export default function NoelPopup() {
         <div style={{ padding: "26px 30px 28px" }}>
           <span style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: RED }}>· Offre de Noël</span>
           <h2 id="ft-noel-titre" style={{ ...ANTON, fontSize: "clamp(30px, 7vw, 42px)", lineHeight: 0.95, textTransform: "uppercase", margin: "10px 40px 14px 0" }}>
-            Ta place pour les <span style={{ color: "#FED000" }}>10 ans de First Team</span> + le merch
+            Ta place pour les <span style={{ color: "#FED000" }}>10 ans de First Team</span> + ta pièce de la capsule
           </h2>
           <img src={NOEL_TICKET} alt="Ticket de la soirée des 10 ans de First Team, le 26 mars à 21h au République"
             style={{ display: "block", width: "88%", height: "auto", margin: "2px auto 16px", transform: "rotate(-2deg)", filter: "drop-shadow(0 14px 24px rgba(0,0,0,0.6))" }} />

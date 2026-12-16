@@ -143,7 +143,7 @@ export default function NoelPacks({ produits, apercu = false }: { produits: Shop
           <div className="noel-texte" style={{ padding: "6px 4px 0" }}>
             <p style={{ ...MANROPE(600), fontSize: 16, lineHeight: 1.6, maxWidth: 640 }}>{NOEL_EVENT}</p>
             <p style={{ ...MANROPE(500), fontSize: 14, lineHeight: 1.6, opacity: 0.85, marginTop: 6, maxWidth: 640 }}>
-              Ta place pour la soirée et le merch de la capsule 10 ans, réunis dans un pack à glisser sous le sapin.
+              Ta place pour la soirée et ta pièce de la capsule 10 ans, réunies dans un pack à glisser sous le sapin.
             </p>
           </div>
           <div className="noel-packs" style={{ flex: 1, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>

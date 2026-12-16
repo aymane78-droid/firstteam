@@ -1,4 +1,4 @@
-// Offre de Noël : packs « place pour les 10 ans de First Team + merch ».
+// Offre de Noël : packs « place pour les 10 ans de First Team + ta pièce de la capsule ».
 // Utilisé par la pop-up d'arrivée (NoelPopup) et l'encadré de la page Shop (NoelPacks).
 //
 // Les packs sont des produits Shopify : il suffit de les créer avec exactement ces handles (l'URL du produit).
