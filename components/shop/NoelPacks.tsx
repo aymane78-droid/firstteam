@@ -50,7 +50,7 @@ function CartePack({ pack, produit }: { pack: Pack; produit?: ShopifyProduct }) 
   }
 
   return (
-    <div style={{ background: "#F6F4F0", color: BLACK, borderRadius: 10, padding: "20px 20px 22px", display: "flex", flexDirection: "column" }}>
+    <div style={{ background: "#F4F2EE", color: BLACK, borderRadius: 12, padding: "20px 20px 22px", display: "flex", flexDirection: "column" }}>
       <div style={{ display: "flex", alignItems: "flex-start", gap: 6 }}>
         {pack.elements.map((e, i) => (
           <div key={e.label} style={{ display: "contents" }}>
@@ -146,11 +146,14 @@ export default function NoelPacks({ produits, apercu = false }: { produits: Shop
   const finTexte = new Date(fin).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" });
 
   return (
-    <section id="packs-noel" style={{ background: BLACK, padding: "64px 24px 24px", scrollMarginTop: 80 }}>
-      <div className="noel-grid" style={{ maxWidth: 1200, margin: "0 auto", display: "grid", gridTemplateColumns: "0.9fr 1.6fr", gap: 28, alignItems: "stretch",
-        background: RED, borderRadius: 12, padding: 28, color: "#fff" }}>
+    <section id="packs-noel" style={{ background: "#fff", color: BLACK, scrollMarginTop: 80, borderBottom: "1px solid #ECECEC" }}>
+      <div style={{ display: "flex", height: 5 }}>
+        <div style={{ flex: 1, background: RED }} /><div style={{ flex: 1, background: "#FED000" }} /><div style={{ flex: 1, background: "#002EFE" }} />
+      </div>
+      <div className="noel-grid" style={{ maxWidth: 1200, margin: "0 auto", display: "grid", gridTemplateColumns: "0.9fr 1.6fr", gap: 40, alignItems: "stretch",
+        padding: "64px 24px 72px" }}>
         <div style={{ display: "flex", flexDirection: "column", padding: "6px 4px" }}>
-          <span style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 3, textTransform: "uppercase" }}>· Offre de Noël</span>
+          <span style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: RED }}>· Offre de Noël</span>
           <h2 style={{ ...ANTON, fontSize: "clamp(40px, 5vw, 68px)", lineHeight: 0.92, textTransform: "uppercase", margin: "12px 0 6px" }}>{NOEL_TITRE}</h2>
           <div style={{ position: "relative", maxWidth: 420, margin: "22px 0 6px" }}>
             <img src={NOEL_PHOTO} alt="L'équipe First Team sur scène lors de la première soirée des 10 ans" loading="lazy"
@@ -159,17 +162,17 @@ export default function NoelPacks({ produits, apercu = false }: { produits: Shop
               style={{ display: "block", width: "92%", height: "auto", margin: "-14% 0 0 4%", position: "relative", transform: "rotate(-3deg)", filter: "drop-shadow(0 16px 26px rgba(0,0,0,0.45))" }} />
           </div>
           <div style={{ flex: 1, minHeight: 18 }} />
-          <span style={{ ...MANROPE(800), fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", background: "rgba(0,0,0,0.2)", alignSelf: "flex-start", padding: "8px 12px", borderRadius: 999 }}>
+          <span style={{ ...MANROPE(800), fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", background: RED, color: "#fff", alignSelf: "flex-start", padding: "8px 14px", borderRadius: 999 }}>
             Jusqu&apos;au {finTexte}
           </span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <div className="noel-texte" style={{ padding: "6px 4px 0" }}>
             <p style={{ ...MANROPE(600), fontSize: 16, lineHeight: 1.6, maxWidth: 640 }}>{NOEL_EVENT}</p>
-            <p style={{ ...MANROPE(500), fontSize: 14, lineHeight: 1.6, opacity: 0.85, marginTop: 6, maxWidth: 640 }}>
+            <p style={{ ...MANROPE(500), fontSize: 14, lineHeight: 1.6, color: "rgba(0,0,0,0.65)", marginTop: 6, maxWidth: 640 }}>
               Ta place pour la soirée et ta pièce de la capsule 10 ans, réunies dans un pack à glisser sous le sapin.
             </p>
-            <p style={{ ...MANROPE(600), fontSize: 13, lineHeight: 1.55, marginTop: 10, maxWidth: 640, background: "rgba(0,0,0,0.18)", borderRadius: 8, padding: "9px 12px", display: "inline-block" }}>
+            <p style={{ ...MANROPE(600), fontSize: 13, lineHeight: 1.55, marginTop: 10, maxWidth: 640, background: "#F4F2EE", borderLeft: `3px solid ${RED}`, borderRadius: 6, padding: "9px 12px", display: "inline-block" }}>
               Pas de billet papier : tu es ajouté à la liste des invités, et ton email de confirmation de commande est ta preuve à l&apos;entrée.
             </p>
           </div>
@@ -181,8 +184,8 @@ export default function NoelPacks({ produits, apercu = false }: { produits: Shop
         </div>
       </div>
       <style>{`
-        @media (max-width: 900px) { .noel-grid { grid-template-columns: 1fr !important; padding: 22px !important; } }
-        @media (max-width: 600px) { .noel-packs { grid-template-columns: 1fr !important; } #packs-noel { padding: 40px 14px 16px !important; } }
+        @media (max-width: 900px) { .noel-grid { grid-template-columns: 1fr !important; padding: 44px 20px 48px !important; gap: 24px !important; } }
+        @media (max-width: 600px) { .noel-packs { grid-template-columns: 1fr !important; } .noel-grid { padding: 36px 14px 40px !important; } }
       `}</style>
     </section>
   );
