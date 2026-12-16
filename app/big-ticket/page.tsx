@@ -9,7 +9,7 @@ import BigTicketClient from "./BigTicketClient";
 
 export const metadata: Metadata = {
   title: "Big Ticket · Christmas Edition — First Team",
-  description: "Tes pronos pour les 5 matchs NBA de Noël : vainqueurs et meilleurs marqueurs. Le meilleur score gagne le t-shirt et la casquette First Team.",
+  description: "Tes pronos pour les 5 matchs NBA de Noël : vainqueurs et meilleurs marqueurs. Le meilleur score gagne le sweat First Team.",
   robots: BT_PUBLIC ? undefined : { index: false, follow: false },
 };
 

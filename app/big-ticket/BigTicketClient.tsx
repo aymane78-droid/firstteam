@@ -3,6 +3,7 @@
 // En invité, les pronos restent dans le navigateur ; connecté, ils sont enregistrés sur le compte.
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { BT_REGLEMENT } from "@/app/lib/big-ticket-reglement";
 import { AUTRE, BAREME, BT_FERMETURE, MATCHS, complet, pointsPossibles, type Prono, type Pronos } from "@/app/lib/big-ticket";
 
 const ANTON: React.CSSProperties = { fontFamily: "var(--font-anton), Anton, Impact, sans-serif", fontWeight: 400 };
@@ -189,8 +190,9 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
               Tes pronos<br />pour les <span style={{ color: YELLOW }}>5 matchs</span><br />de <span style={{ color: RED }}>Noël</span>
             </h1>
             <p style={{ ...MANROPE(500), fontSize: 16, lineHeight: 1.6, color: "rgba(255,255,255,0.75)", maxWidth: 540 }}>
-              Pour chaque match, choisis le vainqueur et le meilleur marqueur. Tout se verrouille au premier coup d&apos;envoi, le 25 décembre à 18h. Le meilleur score repart avec le t-shirt et la casquette First Team.
+              Pour chaque match, choisis le vainqueur et le meilleur marqueur. Tout se verrouille au premier coup d&apos;envoi, le 25 décembre à 18h. Le meilleur score repart avec le sweat First Team.
             </p>
+            <a href="#reglement" style={{ ...MANROPE(700), display: "inline-block", fontSize: 13, color: "rgba(255,255,255,0.6)", marginTop: 10, textDecoration: "underline", textUnderlineOffset: 3 }}>Lire le règlement</a>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 28, flexWrap: "wrap" }}>
               {r.pret && !r.ferme ? (
                 <><Case n={r.j} label="Jours" rouge /><Case n={r.h} label="Heures" /><Case n={r.m} label="Min" /><Case n={r.s} label="Sec" jaune /></>
@@ -212,13 +214,13 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
               <span style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase" }}>Pour le meilleur score</span>
             </div>
             <div style={{ position: "relative", padding: "18px 18px 8px" }}>
-              <img src="/media/big-ticket/tee-dos.png" alt="Le t-shirt First Team capsule 10 ans, vu de dos" style={{ display: "block", width: "88%", margin: "0 auto", aspectRatio: "1 / 1", objectFit: "contain" }} />
-              <img src="/media/shop/noel/casquette.png" alt="La casquette First Team capsule 10 ans" style={{ position: "absolute", right: 14, bottom: 10, width: 132, height: 96, objectFit: "contain", background: "#fff", border: "1px solid #ddd", borderRadius: 10, padding: 6 }} />
+              <img src="/media/big-ticket/sweat-dos.jpg" alt="Le sweat First Team, vu de dos" style={{ display: "block", width: "100%", aspectRatio: "1 / 1", objectFit: "contain" }} />
+              <img src="/media/big-ticket/sweat-face.jpg" alt="Le sweat First Team, vu de face" style={{ position: "absolute", right: 16, bottom: 12, width: 96, height: 96, objectFit: "contain", background: "#fff", border: "1px solid #ddd", borderRadius: 10 }} />
             </div>
             <div style={{ borderTop: "1px solid #eee", padding: "16px 20px 20px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 10 }}>
               <div>
                 <div style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", color: "#666" }}>Capsule 10 ans</div>
-                <div style={{ ...ANTON, fontSize: 30, lineHeight: 0.95, textTransform: "uppercase", marginTop: 6 }}>Le t-shirt<br />+ la casquette</div>
+                <div style={{ ...ANTON, fontSize: 32, lineHeight: 0.95, textTransform: "uppercase", marginTop: 6 }}>Le sweat<br />First Team</div>
               </div>
               <Link href="/shop" style={{ ...MANROPE(800), fontSize: 12.5, color: BLACK, textDecoration: "underline", whiteSpace: "nowrap" }}>Voir au Shop →</Link>
             </div>
@@ -234,7 +236,7 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
               <span style={{ ...MANROPE(700), fontSize: 14 }}>Connecté en tant que <strong style={{ color: YELLOW }}>@{compte.pseudo}</strong> · tes pronos sont enregistrés sur ton compte. {joueurs > 0 && <span style={{ color: "#888" }}>· {joueurs} joueur{joueurs > 1 ? "s" : ""} inscrit{joueurs > 1 ? "s" : ""}</span>}</span>
             ) : (
               <>
-                <span style={{ ...MANROPE(700), fontSize: 14 }}>Tu joues en invité : connecte-toi pour enregistrer tes pronos et viser le t-shirt + la casquette First Team.</span>
+                <span style={{ ...MANROPE(700), fontSize: 14 }}>Tu joues en invité : connecte-toi pour enregistrer tes pronos et viser le sweat First Team.</span>
                 <Link href={urlConnexion} style={{ ...MANROPE(800), fontSize: 14, background: BLACK, color: "#fff", padding: "11px 22px", borderRadius: 999 }}>Se connecter</Link>
               </>
             )}
@@ -280,7 +282,7 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
           <div style={{ padding: "8px 18px 18px" }}>
             {bouton({ width: "100%" })}
             {erreur && <p style={{ ...MANROPE(700), fontSize: 12, color: "#C00", marginTop: 8 }}>{erreur}</p>}
-            {compte && !verrou && <p style={{ ...MANROPE(500), fontSize: 11.5, color: "#888", marginTop: 8, lineHeight: 1.5 }}>Modifiable jusqu&apos;au 25 décembre, 18h.</p>}
+            {!verrou && <p style={{ ...MANROPE(500), fontSize: 11.5, color: "#888", marginTop: 8, lineHeight: 1.5 }}>{compte ? "Modifiable jusqu'au 25 décembre, 18h. " : ""}En enregistrant, tu acceptes le <a href="#reglement" style={{ color: "#555", textDecoration: "underline" }}>règlement</a>.</p>}
           </div>
         </aside>
       </section>
@@ -312,6 +314,26 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
         </div>
       </section>
 
+      {/* ---------- Règlement ---------- */}
+      <section id="reglement" style={{ background: "#fff", color: BLACK, scrollMarginTop: 80 }}>
+        <div className="bt-regl" style={{ maxWidth: 900, margin: "0 auto", padding: "56px 80px 80px" }}>
+          <div style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: RED }}>Jeu gratuit sans obligation d&apos;achat</div>
+          <h2 style={{ ...ANTON, fontSize: "clamp(36px, 4.5vw, 48px)", lineHeight: 0.95, textTransform: "uppercase", margin: "10px 0 22px" }}>Règlement</h2>
+          <div style={{ borderTop: "1px solid #e5e5e5" }}>
+            {BT_REGLEMENT.map((a) => (
+              <details key={a.titre} style={{ borderBottom: "1px solid #e5e5e5" }}>
+                <summary style={{ ...MANROPE(800), fontSize: 15, padding: "16px 0", cursor: "pointer", listStyle: "none", display: "flex", justifyContent: "space-between", gap: 12 }}>
+                  {a.titre}<span aria-hidden style={{ color: RED }}>+</span>
+                </summary>
+                <div style={{ padding: "0 0 18px" }}>
+                  {a.paragraphes.map((t, i) => <p key={i} style={{ ...MANROPE(500), fontSize: 14, lineHeight: 1.7, color: "#333", marginBottom: 10 }}>{t}</p>)}
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Barre mobile */}
       <div className="bt-barre" style={{ display: "none", position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 90, background: BLACK, borderTop: `3px solid ${RED}`, padding: "10px 14px", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
         <div>
@@ -330,7 +352,8 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
           .bt-wrap { grid-template-columns: 1fr !important; padding: 40px 14px 120px !important; }
           .bt-ticket { display: none; }
           .bt-barre { display: flex !important; }
-          .bt-bareme { grid-template-columns: 1fr !important; padding: 48px 20px 120px !important; }
+          .bt-bareme { grid-template-columns: 1fr !important; padding: 48px 20px 56px !important; }
+          .bt-regl { padding: 44px 20px 120px !important; }
         }
         @media (max-width: 700px) {
           .bt-row { grid-template-columns: 1fr !important; }
