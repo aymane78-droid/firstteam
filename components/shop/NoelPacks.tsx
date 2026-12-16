@@ -146,7 +146,7 @@ export default function NoelPacks({ produits, apercu = false }: { produits: Shop
   const finTexte = new Date(fin).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" });
 
   return (
-    <section id="packs-noel" style={{ background: "#fff", color: BLACK, scrollMarginTop: 80, borderBottom: "1px solid #ECECEC" }}>
+    <section id="packs-noel" style={{ background: "#fff", color: BLACK, scrollMarginTop: 80 }}>
       <div style={{ display: "flex", height: 5 }}>
         <div style={{ flex: 1, background: RED }} /><div style={{ flex: 1, background: "#FED000" }} /><div style={{ flex: 1, background: "#002EFE" }} />
       </div>
@@ -182,6 +182,9 @@ export default function NoelPacks({ produits, apercu = false }: { produits: Shop
             ))}
           </div>
         </div>
+      </div>
+      <div style={{ display: "flex", height: 5 }}>
+        <div style={{ flex: 1, background: "#002EFE" }} /><div style={{ flex: 1, background: "#FED000" }} /><div style={{ flex: 1, background: RED }} />
       </div>
       <style>{`
         @media (max-width: 900px) { .noel-grid { grid-template-columns: 1fr !important; padding: 44px 20px 48px !important; gap: 24px !important; } }
