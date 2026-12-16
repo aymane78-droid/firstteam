@@ -46,6 +46,7 @@ export interface ShopifyProduct {
 export interface CartLine {
   id: string;
   quantity: number;
+  attributes?: { key: string; value: string }[];
   merchandise: {
     id: string;
     title: string;
@@ -71,6 +72,8 @@ export interface Cart {
 export interface CartLineInput {
   merchandiseId: string;
   quantity: number;
+  /** Infos ajoutées à la ligne (ex. « Taille du tee » d'un pack), visibles dans la commande Shopify. */
+  attributes?: { key: string; value: string }[];
 }
 
 // ─── Fragments ────────────────────────────────────────────────────────────────
@@ -111,6 +114,7 @@ const CART_FIELDS = `
     nodes {
       id
       quantity
+      attributes { key value }
       merchandise {
         ... on ProductVariant {
           id

@@ -39,10 +39,33 @@ function Erreur({ m }: { m: string }) {
   return m ? <p role="alert" style={{ ...MANROPE(700), fontSize: 14, color: "#FF5A5A", margin: "0 0 14px" }}>{m}</p> : null;
 }
 
-/* ---------- Connexion : email puis code ---------- */
+/* ---------- Connexion : email + mot de passe (création et oubli confirmés par un code email) ---------- */
+type Mode = "connexion" | "inscription" | "oubli";
+
+function ChampMdp({ value, onChange, nouveau, label: l }: { value: string; onChange: (v: string) => void; nouveau?: boolean; label: string }) {
+  const [voir, setVoir] = useState(false);
+  return (
+    <label style={{ display: "block", marginBottom: 16 }}>
+      <span style={label}>{l}</span>
+      <span style={{ position: "relative", display: "block" }}>
+        <input type={voir ? "text" : "password"} required minLength={nouveau ? 8 : undefined} autoComplete={nouveau ? "new-password" : "current-password"}
+          value={value} onChange={(e) => onChange(e.target.value)} style={{ ...champ, paddingRight: 70 }} />
+        <button type="button" onClick={() => setVoir(!voir)} style={{ ...MANROPE(700), position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", fontSize: 12, color: "rgba(255,255,255,0.6)", background: "none", border: "none", cursor: "pointer" }}>
+          {voir ? "Masquer" : "Afficher"}
+        </button>
+      </span>
+      {nouveau && <span style={{ ...MANROPE(500), display: "block", fontSize: 12, color: "rgba(255,255,255,0.45)", marginTop: 6 }}>8 caractères minimum.</span>}
+    </label>
+  );
+}
+
+const lien: React.CSSProperties = { ...MANROPE(700), fontSize: 13, color: "rgba(255,255,255,0.65)", background: "none", border: "none", padding: 0, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 };
+
 function Connexion({ disponible, onConnecte }: { disponible: boolean; onConnecte: (nouveau: boolean) => void }) {
-  const [etape, setEtape] = useState<"email" | "code">("email");
+  const [mode, setMode] = useState<Mode>("connexion");
+  const [etape, setEtape] = useState<"form" | "code">("form");
   const [email, setEmail] = useState("");
+  const [mdp, setMdp] = useState("");
   const [code, setCode] = useState("");
   const [erreur, setErreur] = useState("");
   const [envoi, setEnvoi] = useState(false);
@@ -52,10 +75,19 @@ function Connexion({ disponible, onConnecte }: { disponible: boolean; onConnecte
   useEffect(() => { if (attente <= 0) return; const t = setTimeout(() => setAttente(attente - 1), 1000); return () => clearTimeout(t); }, [attente]);
   useEffect(() => { if (etape === "code") codeRef.current?.focus(); }, [etape]);
 
-  async function demander(e?: React.FormEvent) {
+  const changerMode = (m: Mode) => { setMode(m); setEtape("form"); setErreur(""); setMdp(""); setCode(""); };
+
+  async function envoyer(e?: React.FormEvent) {
     e?.preventDefault();
     setErreur(""); setEnvoi(true);
-    const r = await api("/api/compte/code", { email });
+    if (mode === "connexion") {
+      const r = await api("/api/compte/connexion", { email, mdp });
+      setEnvoi(false);
+      if (!r.ok) { setErreur(r.message ?? "Email ou mot de passe incorrect."); return; }
+      onConnecte(false);
+      return;
+    }
+    const r = await api(mode === "inscription" ? "/api/compte/inscription" : "/api/compte/code", mode === "inscription" ? { email, mdp } : { email });
     setEnvoi(false);
     if (!r.ok) { setErreur(r.message ?? "Petit souci, réessaie."); return; }
     setEtape("code"); setCode(""); setAttente(30);
@@ -64,37 +96,58 @@ function Connexion({ disponible, onConnecte }: { disponible: boolean; onConnecte
   async function verifier(e?: React.FormEvent) {
     e?.preventDefault();
     setErreur(""); setEnvoi(true);
-    const r = await api("/api/compte/verifier", { email, code });
+    const r = await api("/api/compte/verifier", { email, code, mdp });
     setEnvoi(false);
     if (!r.ok) { setErreur(r.message ?? "Code incorrect."); return; }
     onConnecte(!!r.data.nouveau);
   }
+
+  const titre = etape === "code" ? <>Vérifie tes <span style={{ color: YELLOW }}>emails</span></>
+    : mode === "connexion" ? <>Connecte-<span style={{ color: YELLOW }}>toi</span></>
+    : mode === "inscription" ? <>Crée ton <span style={{ color: YELLOW }}>compte</span></>
+    : <>Mot de passe <span style={{ color: YELLOW }}>oublié</span></>;
+
+  const bouton = (texte: string, off = false) => (
+    <button type="submit" disabled={envoi || !disponible || off} className="pill-btn pill-btn-red"
+      style={{ width: "100%", justifyContent: "center", padding: "15px 20px", fontSize: 15, border: "none", opacity: envoi || !disponible || off ? 0.5 : 1 }}>
+      {envoi ? "Un instant…" : texte}
+    </button>
+  );
 
   return (
     <Carte style={{ maxWidth: 460, margin: "0 auto" }}>
       <Liseré />
       <div style={{ padding: "32px 30px 30px" }}>
         <span style={EYEBROW}>· Mon compte</span>
-        <h1 style={{ ...ANTON, fontSize: "clamp(36px, 8vw, 48px)", lineHeight: 0.95, textTransform: "uppercase", margin: "12px 0 12px" }}>
-          {etape === "email" ? <>Connecte-<span style={{ color: YELLOW }}>toi</span></> : <>Vérifie tes <span style={{ color: YELLOW }}>emails</span></>}
-        </h1>
-        {etape === "email" ? (
+        <h1 style={{ ...ANTON, fontSize: "clamp(36px, 8vw, 48px)", lineHeight: 0.95, textTransform: "uppercase", margin: "12px 0 12px" }}>{titre}</h1>
+        {!disponible && <p style={{ ...MANROPE(700), fontSize: 14, color: YELLOW, marginBottom: 16 }}>Les comptes ouvrent très bientôt.</p>}
+
+        {etape === "form" ? (
           <>
             <p style={{ ...MANROPE(500), fontSize: 15, lineHeight: 1.6, color: "rgba(255,255,255,0.7)", marginBottom: 24 }}>
-              Pas de mot de passe : on t&apos;envoie un code par email. Pas encore de compte ? Il se crée tout seul.
+              {mode === "connexion" ? "Ton espace First Team : tes pronos, tes jeux et tes commandes du Shop."
+                : mode === "inscription" ? "Choisis ton mot de passe. On t'envoie ensuite un code par email pour confirmer ton adresse."
+                : "Entre ton email : on t'envoie un code pour choisir un nouveau mot de passe."}
             </p>
-            {!disponible && <p style={{ ...MANROPE(700), fontSize: 14, color: YELLOW, marginBottom: 16 }}>Les comptes ouvrent très bientôt.</p>}
-            <form onSubmit={demander}>
+            <form onSubmit={envoyer}>
               <label style={{ display: "block", marginBottom: 16 }}>
                 <span style={label}>Ton email</span>
                 <input type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} style={champ} disabled={!disponible} />
               </label>
+              {mode !== "oubli" && <ChampMdp value={mdp} onChange={setMdp} nouveau={mode === "inscription"} label={mode === "inscription" ? "Choisis un mot de passe" : "Mot de passe"} />}
               <Erreur m={erreur} />
-              <button type="submit" disabled={envoi || !disponible} className="pill-btn pill-btn-red"
-                style={{ width: "100%", justifyContent: "center", padding: "15px 20px", fontSize: 15, border: "none", opacity: envoi || !disponible ? 0.5 : 1 }}>
-                {envoi ? "Envoi…" : "Recevoir mon code"}
-              </button>
+              {bouton(mode === "connexion" ? "Me connecter" : mode === "inscription" ? "Créer mon compte" : "Recevoir un code", mode === "inscription" && mdp.length < 8)}
             </form>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginTop: 18, flexWrap: "wrap" }}>
+              {mode === "connexion" ? (
+                <>
+                  <button type="button" onClick={() => changerMode("inscription")} style={{ ...lien, color: YELLOW }}>Créer un compte</button>
+                  <button type="button" onClick={() => changerMode("oubli")} style={lien}>Mot de passe oublié ?</button>
+                </>
+              ) : (
+                <button type="button" onClick={() => changerMode("connexion")} style={lien}>← J&apos;ai déjà un compte</button>
+              )}
+            </div>
           </>
         ) : (
           <>
@@ -108,17 +161,13 @@ function Connexion({ disponible, onConnecte }: { disponible: boolean; onConnecte
                   onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 6); setCode(v); }}
                   style={{ ...champ, ...ANTON, fontSize: 34, letterSpacing: 12, textAlign: "center", padding: "12px 16px" }} />
               </label>
+              {mode === "oubli" && <ChampMdp value={mdp} onChange={setMdp} nouveau label="Nouveau mot de passe" />}
               <Erreur m={erreur} />
-              <button type="submit" disabled={envoi || code.length !== 6} className="pill-btn pill-btn-red"
-                style={{ width: "100%", justifyContent: "center", padding: "15px 20px", fontSize: 15, border: "none", opacity: envoi || code.length !== 6 ? 0.5 : 1 }}>
-                {envoi ? "Vérification…" : "Me connecter"}
-              </button>
+              {bouton(mode === "inscription" ? "Valider mon compte" : "Enregistrer et me connecter", code.length !== 6 || mdp.length < 8)}
             </form>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginTop: 18, flexWrap: "wrap" }}>
-              <button type="button" onClick={() => { setEtape("email"); setErreur(""); }} style={{ ...MANROPE(700), fontSize: 13, color: "rgba(255,255,255,0.65)", background: "none", border: "none", padding: 0, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 }}>
-                Changer d&apos;email
-              </button>
-              <button type="button" disabled={attente > 0 || envoi} onClick={() => demander()} style={{ ...MANROPE(700), fontSize: 13, color: attente > 0 ? "rgba(255,255,255,0.35)" : YELLOW, background: "none", border: "none", padding: 0, cursor: attente > 0 ? "default" : "pointer", textDecoration: "underline", textUnderlineOffset: 3 }}>
+              <button type="button" onClick={() => { setEtape("form"); setErreur(""); }} style={lien}>Changer d&apos;email</button>
+              <button type="button" disabled={attente > 0 || envoi} onClick={() => envoyer()} style={{ ...lien, color: attente > 0 ? "rgba(255,255,255,0.35)" : YELLOW, cursor: attente > 0 ? "default" : "pointer" }}>
                 {attente > 0 ? `Renvoyer un code (${attente} s)` : "Renvoyer un code"}
               </button>
             </div>

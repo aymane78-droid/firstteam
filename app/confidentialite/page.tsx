@@ -14,7 +14,7 @@ const MANROPE = (w: number): React.CSSProperties => ({ fontFamily: "var(--font-m
 const SECTIONS: { titre: string; texte: string[] }[] = [
   { titre: "Qui est responsable de tes données ?", texte: ["First Team, éditeur du site firstteam-group.com. Pour toute question : contact@first-team.fr."] },
   { titre: "Ce que l'on collecte", texte: [
-    "Si tu crées un compte : ton email, ton prénom, ton pseudo, ton choix de recevoir ou non nos news, et tes participations aux jeux (pronos, réponses, points, classements).",
+    "Si tu crées un compte : ton email, ton mot de passe (enregistré sous forme chiffrée, illisible même pour nous), ton prénom, ton pseudo, ton choix de recevoir ou non nos news, et tes participations aux jeux (pronos, réponses, points, classements).",
     "Si tu commandes sur le Shop : les informations nécessaires à la commande, traitées par notre boutique Shopify. Si tu es connecté, tes commandes passées avec le même email s'affichent dans « Mes commandes » (lues chez Shopify, pas recopiées).",
     "Sur tout le site : des statistiques de visite anonymes (pages vues, pays, type d'appareil), mesurées sans cookie publicitaire.",
   ] },
@@ -26,7 +26,7 @@ const SECTIONS: { titre: string; texte: string[] }[] = [
   { titre: "Qui y a accès", texte: [
     "L'équipe First Team uniquement. Nos prestataires techniques hébergent les données pour notre compte : Vercel (site), Upstash (base des comptes), Resend (envoi des codes de connexion), Shopify (boutique). Tes données ne sont jamais vendues.",
   ] },
-  { titre: "Cookies", texte: ["Un seul cookie, nécessaire à la connexion à ton compte (ft_compte). Aucun cookie publicitaire."] },
+  { titre: "Cookies", texte: ["Un seul cookie, nécessaire à la connexion à ton compte (ft_compte, valable 60 jours). Aucun cookie publicitaire."] },
   { titre: "Tes droits", texte: [
     "Tu peux consulter et corriger tes infos dans « Mon compte », et supprimer ton compte en un clic. Pour toute autre demande (accès, opposition, portabilité) : contact@first-team.fr. Tu peux aussi saisir la CNIL (cnil.fr).",
   ] },

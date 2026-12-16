@@ -114,6 +114,9 @@ export default function CartDrawer() {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p style={{ ...MANROPE(700), fontSize: 14, color: "#0A0A0A", marginBottom: 3, lineHeight: 1.3 }}>{line.merchandise.product.title}</p>
                       {size && <p style={{ ...MANROPE(500), fontSize: 12, color: "rgba(0,0,0,0.45)", marginBottom: 10 }}>Taille : {size}</p>}
+                      {line.attributes?.filter((a) => a.value && !a.key.startsWith("_")).map((a) => (
+                        <p key={a.key} style={{ ...MANROPE(500), fontSize: 12, color: "rgba(0,0,0,0.45)", marginBottom: 10 }}>{a.key} : {a.value}</p>
+                      ))}
                       {/* Qty + remove */}
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 0, border: "1.5px solid rgba(0,0,0,0.15)", borderRadius: 6, overflow: "hidden" }}>

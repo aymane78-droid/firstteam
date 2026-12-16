@@ -18,13 +18,13 @@ const j = (nom: string, court?: string): Joueur => ({ nom, court: court ?? nom.r
 export const MATCHS: Match[] = [
   { id: "sas-nyk", titre: "Revanche des finales", date: "25 déc · 18:00", couleur: "#E8572A", ext: "San Antonio", dom: "New York",
     joueurs: [j("Victor Wembanyama"), j("Jalen Brunson"), j("De'Aaron Fox"), j("Karl-Anthony Towns", "K.-A. Towns")] },
-  { id: "mia-bos", titre: "Giannis débarque à Boston", date: "25 déc · 20:30", couleur: "#FE0000", ext: "Miami", dom: "Boston",
+  { id: "mia-bos", titre: "Le Choc de l'Est", date: "25 déc · 20:30", couleur: "#FE0000", ext: "Miami", dom: "Boston",
     joueurs: [j("Giannis Antetokounmpo"), j("Jayson Tatum"), j("Bam Adebayo"), j("Paul George")] },
-  { id: "phi-lal", titre: "LeBron retrouve L.A.", date: "25 déc · 23:00", couleur: "#FED000", ext: "Philadelphie", dom: "Los Angeles L",
+  { id: "phi-lal", titre: "Luka retrouve LeBron", date: "25 déc · 23:00", couleur: "#FED000", ext: "Philadelphie", dom: "Los Angeles L",
     joueurs: [j("Luka Dončić"), j("Tyrese Maxey"), j("Austin Reaves"), j("Joel Embiid")] },
-  { id: "okc-min", titre: "Choc de l'Ouest", date: "26 déc · 02:00", couleur: "#002EFE", ext: "Oklahoma City", dom: "Minneapolis",
+  { id: "okc-min", titre: "Le Choc de l'Ouest", date: "26 déc · 02:00", couleur: "#002EFE", ext: "Oklahoma City", dom: "Minneapolis",
     joueurs: [j("Shai Gilgeous-Alexander", "S. Gilgeous-Alexander"), j("Anthony Edwards"), j("Jalen Williams"), j("LaMelo Ball")] },
-  { id: "den-gsw", titre: "Jokić contre Curry", date: "26 déc · 04:30", couleur: "#F5F5F5", ext: "Denver", dom: "San Francisco",
+  { id: "den-gsw", titre: "Jokić vs Curry", date: "26 déc · 04:30", couleur: "#F5F5F5", ext: "Denver", dom: "San Francisco",
     joueurs: [j("Nikola Jokić"), j("Stephen Curry"), j("Jamal Murray"), j("Jimmy Butler")] },
 ];
 

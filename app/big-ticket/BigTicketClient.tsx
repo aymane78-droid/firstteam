@@ -189,7 +189,7 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
               Tes pronos<br />pour les <span style={{ color: YELLOW }}>5 matchs</span><br />de <span style={{ color: RED }}>Noël</span>
             </h1>
             <p style={{ ...MANROPE(500), fontSize: 16, lineHeight: 1.6, color: "rgba(255,255,255,0.75)", maxWidth: 540 }}>
-              Pour chaque match, choisis le vainqueur et le meilleur marqueur. Tout se verrouille au premier coup d&apos;envoi, le 25 décembre à 18h. Le meilleur score repart avec le sweat First Team.
+              Pour chaque match, choisis le vainqueur et le meilleur marqueur. Tout se verrouille au premier coup d&apos;envoi, le 25 décembre à 18h. Le meilleur score repart avec le t-shirt et la casquette First Team.
             </p>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 28, flexWrap: "wrap" }}>
               {r.pret && !r.ferme ? (
@@ -212,13 +212,13 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
               <span style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase" }}>Pour le meilleur score</span>
             </div>
             <div style={{ position: "relative", padding: "18px 18px 8px" }}>
-              <img src="/media/big-ticket/sweat-dos.jpg" alt="Le sweat First Team, vu de dos" style={{ display: "block", width: "100%", aspectRatio: "1 / 1", objectFit: "contain" }} />
-              <img src="/media/big-ticket/sweat-face.jpg" alt="Le sweat First Team, vu de face" style={{ position: "absolute", right: 16, bottom: 12, width: 96, height: 96, objectFit: "contain", background: "#fff", border: "1px solid #ddd", borderRadius: 10 }} />
+              <img src="/media/big-ticket/tee-dos.png" alt="Le t-shirt First Team capsule 10 ans, vu de dos" style={{ display: "block", width: "88%", margin: "0 auto", aspectRatio: "1 / 1", objectFit: "contain" }} />
+              <img src="/media/shop/noel/casquette.png" alt="La casquette First Team capsule 10 ans" style={{ position: "absolute", right: 14, bottom: 10, width: 132, height: 96, objectFit: "contain", background: "#fff", border: "1px solid #ddd", borderRadius: 10, padding: 6 }} />
             </div>
             <div style={{ borderTop: "1px solid #eee", padding: "16px 20px 20px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 10 }}>
               <div>
                 <div style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", color: "#666" }}>Capsule 10 ans</div>
-                <div style={{ ...ANTON, fontSize: 32, lineHeight: 0.95, textTransform: "uppercase", marginTop: 6 }}>Le sweat<br />First Team</div>
+                <div style={{ ...ANTON, fontSize: 30, lineHeight: 0.95, textTransform: "uppercase", marginTop: 6 }}>Le t-shirt<br />+ la casquette</div>
               </div>
               <Link href="/shop" style={{ ...MANROPE(800), fontSize: 12.5, color: BLACK, textDecoration: "underline", whiteSpace: "nowrap" }}>Voir au Shop →</Link>
             </div>
@@ -234,7 +234,7 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
               <span style={{ ...MANROPE(700), fontSize: 14 }}>Connecté en tant que <strong style={{ color: YELLOW }}>@{compte.pseudo}</strong> · tes pronos sont enregistrés sur ton compte. {joueurs > 0 && <span style={{ color: "#888" }}>· {joueurs} joueur{joueurs > 1 ? "s" : ""} inscrit{joueurs > 1 ? "s" : ""}</span>}</span>
             ) : (
               <>
-                <span style={{ ...MANROPE(700), fontSize: 14 }}>Tu joues en invité : connecte-toi pour enregistrer tes pronos et viser le sweat First Team.</span>
+                <span style={{ ...MANROPE(700), fontSize: 14 }}>Tu joues en invité : connecte-toi pour enregistrer tes pronos et viser le t-shirt + la casquette First Team.</span>
                 <Link href={urlConnexion} style={{ ...MANROPE(800), fontSize: 14, background: BLACK, color: "#fff", padding: "11px 22px", borderRadius: 999 }}>Se connecter</Link>
               </>
             )}

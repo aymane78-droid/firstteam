@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { TRAVEL_ENABLED, SHOP_ENABLED, TATUM5_ENABLED, COMPTE_PUBLIC } from "../lib/flags";
+import { BT_PUBLIC } from "../lib/big-ticket";
 
 const ANTON = { fontFamily: "var(--font-anton), Anton, Impact, sans-serif" };
 const MANROPE = (w: number) => ({ fontFamily: "var(--font-manrope), Manrope, sans-serif", fontWeight: w });
@@ -15,8 +16,14 @@ const NAV_LINKS = [
   ...(TATUM5_ENABLED ? [{ label: "Concours", href: "/tatum5" }] : []),
   ...(SHOP_ENABLED ? [{ label: "Shop", href: "/shop" }] : []),
   ...(TRAVEL_ENABLED ? [{ label: "Travel", href: "/travel" }] : []),
-  ...(COMPTE_PUBLIC ? [{ label: "Mon compte", href: "/compte" }] : []),
-];
+  // Big Ticket : en rouge, en dernier ; visible seulement quand le jeu est public.
+  ...(BT_PUBLIC ? [{ label: "Big Ticket", href: "/big-ticket", rouge: true }] : []),
+] as { label: string; href: string; rouge?: boolean }[];
+
+// Bouton de droite : « Mon compte » (remplace « Nous contacter », qui reste dans le pied de page).
+const CTA = COMPTE_PUBLIC
+  ? { label: "Mon compte", href: "/compte" }
+  : { label: "Nous contacter", href: "mailto:firstteam@influxcrew.com?subject=Contact%20depuis%20le%20site%20First%20Team" };
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -64,7 +71,8 @@ export default function Header() {
               style={{
                 ...MANROPE(600),
                 fontSize: 14,
-                color: pathname === item.href ? "#FE0000" : "#0A0A0A",
+                color: item.rouge || pathname === item.href ? "#FE0000" : "#0A0A0A",
+                fontWeight: item.rouge ? 800 : 600,
                 textDecoration: "none",
               }}
             >
@@ -76,23 +84,30 @@ export default function Header() {
 
       {/* CTA + burger */}
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        {/* Icône mail — mobile uniquement */}
-        <a
-          href="mailto:firstteam@influxcrew.com?subject=Contact%20depuis%20le%20site%20First%20Team"
+        {/* Icône — mobile uniquement */}
+        <Link
+          href={CTA.href}
           className="header-mail-icon"
-          aria-label="Nous contacter"
-          title="Nous contacter"
+          aria-label={CTA.label}
+          title={CTA.label}
           style={{ color: "#FE0000", padding: 10, textDecoration: "none" }}
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="2" y="4" width="20" height="16" rx="2" />
-            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-          </svg>
-        </a>
+          {COMPTE_PUBLIC ? (
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
+            </svg>
+          ) : (
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+          )}
+        </Link>
         {/* CTA texte — desktop uniquement */}
-        <a href="mailto:firstteam@influxcrew.com?subject=Contact%20depuis%20le%20site%20First%20Team" className="pill-btn pill-btn-red header-contact-cta" style={{ fontSize: 13, padding: "10px 20px" }}>
-          Nous contacter →
-        </a>
+        <Link href={CTA.href} className="pill-btn pill-btn-red header-contact-cta" style={{ fontSize: 13, padding: "10px 20px" }}>
+          {CTA.label} →
+        </Link>
         <button
           onClick={() => setOpen(!open)}
           className="header-burger lg:hidden"
@@ -123,16 +138,16 @@ export default function Header() {
               href={item.href}
               style={{
                 ...MANROPE(600), display: "block", fontSize: 15,
-                color: "#0A0A0A", textDecoration: "none",
+                color: item.rouge ? "#FE0000" : "#0A0A0A", textDecoration: "none",
                 padding: "14px 0", borderBottom: "1px solid #f0f0f0",
               }}
             >
               {item.label}
             </Link>
           ))}
-          <a href="mailto:firstteam@influxcrew.com?subject=Contact%20depuis%20le%20site%20First%20Team" className="pill-btn pill-btn-red" style={{ marginTop: 20, fontSize: 13, display: "inline-flex" }}>
-            Nous contacter →
-          </a>
+          <Link href={CTA.href} className="pill-btn pill-btn-red" style={{ marginTop: 20, fontSize: 13, display: "inline-flex" }}>
+            {CTA.label} →
+          </Link>
         </div>
       )}
     </header>

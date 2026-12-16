@@ -10,6 +10,7 @@ const ANTON: React.CSSProperties = { fontFamily: "var(--font-anton), Anton, Impa
 const MANROPE = (w: number): React.CSSProperties => ({ fontFamily: "var(--font-manrope), Manrope, sans-serif", fontWeight: w });
 const RED = "#FE0000";
 const BLACK = "#0A0A0A";
+const TAILLES_TEE = ["XS", "S", "M", "L", "XL", "2XL"];
 
 function Tuile({ e }: { e: ElementPack }) {
   return (
@@ -35,10 +36,15 @@ function CartePack({ pack, produit }: { pack: Pack; produit?: ShopifyProduct }) 
   const dispo = !!produit?.availableForSale;
   const prix = produit ? Math.round(parseFloat(produit.priceRange.minVariantPrice.amount)) : pack.prix;
   const valeur = valeurPack(pack);
+  // Pack avec tee mais sans variantes de taille dans Shopify : la taille est choisie ici et ajoutée à la ligne du panier
+  // (« Taille du tee : M »), visible dans la commande Shopify.
+  const tailleSurLigne = pack.elements.some((e) => e.label === "Tee") && !avecTailles;
+  const [taille, setTaille] = useState<string | null>(null);
+  const pret = !!variantId && (!tailleSurLigne || !!taille);
 
   async function ajouter() {
-    if (!variantId) return;
-    await addToCart(variantId, 1);
+    if (!variantId || (tailleSurLigne && !taille)) return;
+    await addToCart(variantId, 1, tailleSurLigne && taille ? [{ key: "Taille du tee", value: taille }] : undefined);
     setAjoute(true);
     setTimeout(() => setAjoute(false), 1500);
   }
@@ -78,6 +84,24 @@ function CartePack({ pack, produit }: { pack: Pack; produit?: ShopifyProduct }) 
         </li>
       </ul>
 
+      {dispo && tailleSurLigne && (
+        <div style={{ marginBottom: 12 }}>
+          <div style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 6, color: "rgba(0,0,0,0.55)" }}>Taille du tee</div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {TAILLES_TEE.map((t) => {
+              const actif = t === taille;
+              return (
+                <button key={t} type="button" onClick={() => setTaille(t)}
+                  style={{ ...MANROPE(800), fontSize: 13, minWidth: 42, padding: "8px 10px", borderRadius: 6, cursor: "pointer",
+                    border: `1.5px solid ${actif ? BLACK : "rgba(0,0,0,0.18)"}`, background: actif ? BLACK : "#fff", color: actif ? "#fff" : BLACK }}>
+                  {t}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {dispo && avecTailles && (
         <div style={{ marginBottom: 12 }}>
           <div style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 6, color: "rgba(0,0,0,0.55)" }}>Taille du tee</div>
@@ -100,9 +124,9 @@ function CartePack({ pack, produit }: { pack: Pack; produit?: ShopifyProduct }) 
 
       <div style={{ flex: 1 }} />
       {dispo ? (
-        <button type="button" onClick={ajouter} disabled={!variantId || loading} className="pill-btn pill-btn-red"
-          style={{ justifyContent: "center", padding: "14px 18px", fontSize: 14, border: "none", width: "100%", opacity: !variantId || loading ? 0.5 : 1, cursor: !variantId || loading ? "not-allowed" : "pointer" }}>
-          {ajoute ? "Ajouté ✓" : !variantId ? "Choisis ta taille" : "Ajouter au panier"}
+        <button type="button" onClick={ajouter} disabled={!pret || loading} className="pill-btn pill-btn-red"
+          style={{ justifyContent: "center", padding: "14px 18px", fontSize: 14, border: "none", width: "100%", opacity: !pret || loading ? 0.5 : 1, cursor: !pret || loading ? "not-allowed" : "pointer" }}>
+          {ajoute ? "Ajouté ✓" : !pret ? "Choisis ta taille" : "Ajouter au panier"}
         </button>
       ) : (
         <div className="pill-btn" style={{ justifyContent: "center", padding: "14px 18px", fontSize: 14, background: "rgba(0,0,0,0.08)", color: "rgba(0,0,0,0.45)", cursor: "default" }}>

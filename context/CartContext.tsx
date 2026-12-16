@@ -23,7 +23,7 @@ interface CartContextValue {
   cart: Cart | null;
   isOpen: boolean;
   loading: boolean;
-  addToCart: (variantId: string, quantity: number) => Promise<void>;
+  addToCart: (variantId: string, quantity: number, attributes?: { key: string; value: string }[]) => Promise<void>;
   removeFromCart: (lineId: string) => Promise<void>;
   updateQuantity: (lineId: string, quantity: number) => Promise<void>;
   openCart: () => void;
@@ -54,10 +54,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addToCart = useCallback(
-    async (variantId: string, quantity: number) => {
+    async (variantId: string, quantity: number, attributes?: { key: string; value: string }[]) => {
       setLoading(true);
       try {
-        const line: CartLineInput = { merchandiseId: variantId, quantity };
+        const line: CartLineInput = { merchandiseId: variantId, quantity, ...(attributes?.length ? { attributes } : {}) };
         let updated: Cart;
         if (cartId) {
           updated = await addLinesToCart(cartId, [line]);

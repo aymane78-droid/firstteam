@@ -1,7 +1,7 @@
 // Comptes First Team : connexion par code à 6 chiffres envoyé par email (pas de mot de passe),
 // session dans un cookie signé, profil (prénom, pseudo, news) stocké dans Redis.
 // Secret de signature : AUTH_SECRET si défini, sinon dérivé de BLOB_READ_WRITE_TOKEN (jamais dans le code).
-import { createHmac, randomInt, timingSafeEqual } from "crypto";
+import { createHmac, randomInt, timingSafeEqual, scryptSync, randomBytes } from "crypto";
 import { cookies } from "next/headers";
 import { redis, enObjet } from "./redis";
 import { BT_EDITION } from "@/app/lib/big-ticket";
@@ -59,6 +59,47 @@ export async function verifierCode(email: string, code: string): Promise<{ r: Re
     return { r: "ok", id, nouveau: true };
   }
   return { r: "ok", id, nouveau: false };
+}
+
+/* ---------- Mot de passe ---------- */
+
+export const mdpValide = (m: string) => typeof m === "string" && m.length >= 8 && m.length <= 100;
+
+function hacherMdp(m: string) {
+  const sel = randomBytes(16).toString("base64url");
+  return `s1$${sel}$${scryptSync(m, sel, 32).toString("base64url")}`;
+}
+function mdpCorrect(m: string, stocke: string) {
+  const [v, sel, h] = stocke.split("$");
+  if (v !== "s1" || !sel || !h) return false;
+  const a = Buffer.from(h, "base64url"), b = scryptSync(m, sel, 32);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** Enregistre le mot de passe du compte et déconnecte ses autres sessions (nouvelle version de session). */
+export async function definirMdp(id: string, m: string) {
+  await redis([["HSET", kUser(id), "pw", hacherMdp(m)], ["HINCRBY", kUser(id), "sv", 1]]);
+}
+
+export const compteAvecMdp = async (email: string) => {
+  const [pw] = await redis([["HGET", kUser(idDe(email)), "pw"]]);
+  return !!pw;
+};
+
+export type ResultatMdp = "ok" | "inconnu" | "sans-mdp" | "faux" | "trop-essais";
+
+/** Connexion email + mot de passe (10 essais ratés max par adresse et par quart d'heure). */
+export async function connexionMdp(email: string, m: string): Promise<{ r: ResultatMdp; id?: string }> {
+  const id = idDe(email);
+  const kEss = `${P}mdp-essais:${id}`;
+  const [h, n] = await redis([["HGETALL", kUser(id)], ["GET", kEss]]);
+  if (Number(n ?? 0) >= 10) return { r: "trop-essais" };
+  const u = enObjet(h);
+  if (!u.email) return { r: "inconnu" };
+  if (!u.pw) return { r: "sans-mdp" };
+  if (!mdpCorrect(m, u.pw)) { await redis([["INCR", kEss], ["EXPIRE", kEss, 900]]); return { r: "faux" }; }
+  await redis([["DEL", kEss], ["HSET", kUser(id), "vu", new Date().toISOString()]]);
+  return { r: "ok", id };
 }
 
 /* ---------- Session (cookie signé) ---------- */
