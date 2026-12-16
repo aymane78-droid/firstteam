@@ -3,7 +3,7 @@
 //
 // Les packs sont des produits Shopify : il suffit de les créer avec exactement ces handles (l'URL du produit).
 // Tant qu'un produit n'existe pas (ou n'est pas en vente), son bouton affiche « Bientôt disponible ».
-// Les produits dont le handle commence par « pack-noel » sont retirés de la grille du Shop (ils ont leur encadré).
+// Les produits dont le handle commence par « pack- » sont retirés de la grille du Shop (ils ont leur encadré).
 
 /** Période de l'offre (heure de Paris). En dehors, la pop-up et l'encadré disparaissent d'eux-mêmes. */
 export const NOEL_DEBUT = new Date("2026-12-10T00:00:00+01:00");
@@ -17,7 +17,7 @@ export const NOEL_TICKET = "/media/shop/noel/ticket-10-ans.png";
 /** Photo de la 1re soirée des 10 ans (sur scène), illustration de l'encadré et de la pop-up. */
 export const NOEL_PHOTO = "/media/shop/noel/soiree-10-ans.jpg";
 
-export const PACK_PREFIXE = "pack-noel";
+export const PACK_PREFIXE = "pack-"; // tout produit Shopify dont le handle commence par « pack- » est retiré de la grille
 
 export type ElementPack = { label: string; img: string | null; cover?: boolean; detail: string; valeur: number };
 export type Pack = { handle: string; nom: string; prix: number; elements: ElementPack[] };
@@ -28,8 +28,8 @@ const TEE: ElementPack = { label: "Tee", img: "/media/shop/noel/tee.jpg", detail
 const PLACE: ElementPack = { label: "Place", img: "/media/shop/noel/ticket-carre.jpg", cover: true, detail: "1 place pour la soirée des 10 ans · 26 mars, 21h, Le République", valeur: 25 };
 
 export const PACKS: Pack[] = [
-  { handle: "pack-noel-casquette-place", nom: "Casquette + place", prix: 49, elements: [CASQUETTE, PLACE] },
-  { handle: "pack-noel-casquette-tee-place", nom: "Casquette + tee + place", prix: 79, elements: [CASQUETTE, TEE, PLACE] },
+  { handle: "pack-casquette-place-la-soiree-des-10-ans", nom: "Casquette + place", prix: 49, elements: [CASQUETTE, PLACE] },
+  { handle: "pack-tee-casquette-place-la-soiree-des-10-ans", nom: "Casquette + tee + place", prix: 79, elements: [CASQUETTE, TEE, PLACE] },
 ];
 
 /** Valeur des éléments achetés séparément (prix du Shop + place à 25 €). */
