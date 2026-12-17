@@ -32,7 +32,7 @@ export const BT_REGLEMENT: { titre: string; paragraphes: string[] }[] = [
   {
     titre: "Article 5 · Barème",
     paragraphes: [
-      "Bon vainqueur : 10 points par match. Bon meilleur marqueur parmi les 4 joueurs proposés : 15 points. « Autre » avec le bon joueur : 25 points. Sans-faute (les 5 vainqueurs justes) : 30 points de bonus.",
+      "Juste vainqueur : 10 points par match. Bon meilleur marqueur parmi les 4 joueurs proposés : 15 points. « Autre » avec le bon joueur : 25 points. Sans-faute (les 5 vainqueurs justes) : 30 points de bonus.",
       "Le meilleur marqueur est le joueur qui a marqué le plus de points dans le match, selon la feuille de match officielle de la NBA. En cas d'égalité entre plusieurs joueurs, chacun d'eux est considéré comme meilleur marqueur.",
       "Si un match est reporté ou annulé, il ne rapporte aucun point et le bonus sans-faute se calcule sur les matchs effectivement joués.",
     ],

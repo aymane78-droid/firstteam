@@ -6,7 +6,7 @@
 // Les produits dont le handle commence par « pack- » sont retirés de la grille du Shop (ils ont leur encadré).
 
 /** Période de l'offre (heure de Paris). En dehors, la pop-up et l'encadré disparaissent d'eux-mêmes. */
-export const NOEL_DEBUT = new Date("2026-12-10T00:00:00+01:00");
+export const NOEL_DEBUT = new Date("2026-12-17T18:00:00+01:00"); // lancement programmé : jeudi 17 décembre, 18h00
 export const NOEL_FIN = new Date("2026-12-26T00:00:00+01:00"); // jusqu'au 25 décembre inclus
 
 export const NOEL_TITRE = "Nos packs de Noël";
@@ -36,6 +36,6 @@ export const PACKS: Pack[] = [
 export const valeurPack = (p: Pack) => p.elements.reduce((t, e) => t + e.valeur, 0);
 
 /** Interrupteur : false = offre privée (visible seulement via l'aperçu /shop/apercu-noel?k=…). Passer à true au lancement. */
-export const NOEL_PUBLIC = false;
+export const NOEL_PUBLIC = true;
 
 export const noelActif = (now: number) => NOEL_PUBLIC && now >= +NOEL_DEBUT && now < +NOEL_FIN;

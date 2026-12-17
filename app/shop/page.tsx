@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { SHOP_ENABLED } from "@/app/lib/flags";
 import { isPrivateKey } from "@/lib/private-link";
-import { noelActif } from "@/app/lib/noel";
+import { NOEL_PUBLIC, NOEL_FIN } from "@/app/lib/noel";
 import ShopPageContent from "@/components/shop/ShopPageContent";
 
 // Catalogue Shopify relu toutes les 5 minutes : un produit créé ou modifié (ex. packs de Noël) apparaît sans redéployer.
@@ -13,6 +13,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     const { k } = await searchParams;
     if (!isPrivateKey("shop", k)) redirect("/");
   }
-  // Packs de Noël : seulement si l'offre est publique (NOEL_PUBLIC) et dans sa période.
-  return <ShopPageContent noel={noelActif(Date.now()) ? "visible" : "masque"} />;
+  // Packs de Noël : l'encadré est envoyé tant que l'offre n'est pas finie, mais il ne s'affiche
+  // qu'à partir de NOEL_DEBUT (vérifié dans le navigateur) : l'ouverture se fait toute seule à l'heure prévue.
+  return <ShopPageContent noel={NOEL_PUBLIC && Date.now() < +NOEL_FIN ? "visible" : "masque"} />;
 }

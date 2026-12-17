@@ -35,7 +35,7 @@ function Case({ n, label, rouge, jaune }: { n: number; label: string; rouge?: bo
 }
 
 /* ---------- Une affiche ---------- */
-function Affiche({ i, m, p, stats, verrou, onChange }: { i: number; m: (typeof MATCHS)[number]; p: Prono; stats?: { ext: number; dom: number }; verrou: boolean; onChange: (p: Prono) => void }) {
+function Affiche({ i, m, p, stats, verrou, flash, onChange }: { i: number; m: (typeof MATCHS)[number]; p: Prono; stats?: { ext: number; dom: number }; verrou: boolean; flash?: boolean; onChange: (p: Prono) => void }) {
   const total = (stats?.ext ?? 0) + (stats?.dom ?? 0);
   const pct = (n: number) => (total >= 10 ? ` · ${Math.round((n / total) * 100)}%` : "");
   const statut = complet(p) ? "ok" : p.v !== undefined || p.m !== undefined ? "moitie" : "afaire";
@@ -68,7 +68,7 @@ function Affiche({ i, m, p, stats, verrou, onChange }: { i: number; m: (typeof M
   };
 
   return (
-    <article style={{ background: "#141414", border: "1px solid #242424", borderLeft: `5px solid ${m.couleur}`, borderRadius: 10, padding: "12px 16px 14px" }}>
+    <article className={flash ? "bt-flash" : undefined} style={{ background: "#141414", border: "1px solid #242424", borderLeft: `5px solid ${m.couleur}`, borderRadius: 10, padding: "12px 16px 14px" }}>
       <header className="bt-head" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10, flexWrap: "wrap" }}>
         <span style={{ ...ANTON, fontSize: 18, color: m.couleur }}>#{i}</span>
         <h3 style={{ ...ANTON, fontSize: 18, textTransform: "uppercase", flex: 1, margin: 0, letterSpacing: 0.2 }}>{m.titre}</h3>
@@ -109,6 +109,9 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
   const [etat, setEtat] = useState<"" | "envoi" | "ok">("");
   const [erreur, setErreur] = useState("");
   const [reglement, setReglement] = useState(false);
+  const [flash, setFlash] = useState<string[]>([]);
+  const [toast, setToast] = useState("");
+  const [express_, setExpress_] = useState(false);
   const r = useRebours();
   const verrou = r.ferme;
 
@@ -127,18 +130,34 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
 
   const maj = (id: string, p: Prono) => { setPronos((x) => ({ ...x, [id]: p })); setEtat(""); setErreur(""); };
 
+  // Prono express : remplit les matchs incomplets un par un, avec un flash sur chaque affiche et un message.
   function express() {
-    setPronos((x) => {
-      const n = { ...x };
-      for (const m of MATCHS) {
-        const p = { ...(n[m.id] ?? {}) };
-        if (p.v === undefined) p.v = Math.random() < 0.5 ? 0 : 1;
-        if (p.m === undefined || (p.m === AUTRE && !p.a?.trim())) { p.m = Math.floor(Math.random() * 4); delete p.a; }
-        n[m.id] = p;
-      }
-      return n;
+    if (express_) return;
+    const aRemplir = MATCHS.filter((m) => !complet(pronos[m.id]));
+    if (!aRemplir.length) { montrerToast("Tes 5 matchs sont déjà remplis"); return; }
+    setExpress_(true); setEtat("");
+    document.getElementById("affiches")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    aRemplir.forEach((m, i) => {
+      setTimeout(() => {
+        setPronos((x) => {
+          const p = { ...(x[m.id] ?? {}) };
+          if (p.v === undefined) p.v = Math.random() < 0.5 ? 0 : 1;
+          if (p.m === undefined || (p.m === AUTRE && !p.a?.trim())) { p.m = Math.floor(Math.random() * 4); delete p.a; }
+          return { ...x, [m.id]: p };
+        });
+        setFlash((f) => [...f, m.id]);
+        setTimeout(() => setFlash((f) => f.filter((id) => id !== m.id)), 1100);
+        if (i === aRemplir.length - 1) {
+          setExpress_(false);
+          montrerToast(`⚡ Prono express : ${aRemplir.length} match${aRemplir.length > 1 ? "s" : ""} rempli${aRemplir.length > 1 ? "s" : ""} au hasard. Tu peux tout modifier.`);
+        }
+      }, 450 + i * 280);
     });
-    setEtat("");
+  }
+
+  function montrerToast(t: string) {
+    setToast(t);
+    setTimeout(() => setToast(""), 3200);
   }
 
   async function enregistrer() {
@@ -202,7 +221,7 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
               ) : <div style={{ height: 72 }} />}
               {!verrou && (
                 <span style={{ display: "flex", gap: 8, marginLeft: 8 }}>
-                  <button type="button" onClick={express} style={{ ...MANROPE(800), fontSize: 13, padding: "11px 18px", borderRadius: 999, border: "1.5px solid #fff", background: "transparent", color: "#fff", cursor: "pointer" }}>Prono express</button>
+                  <button type="button" onClick={express} className={express_ ? "bt-express-on" : undefined} style={{ ...MANROPE(800), fontSize: 13, padding: "11px 18px", borderRadius: 999, border: `1.5px solid ${express_ ? YELLOW : "#fff"}`, background: express_ ? YELLOW : "transparent", color: express_ ? BLACK : "#fff", cursor: "pointer", transition: "all .2s" }}>{express_ ? "⚡ Tirage en cours…" : "⚡ Prono express"}</button>
                   <button type="button" onClick={() => { setPronos({}); setEtat(""); }} style={{ ...MANROPE(800), fontSize: 13, padding: "11px 18px", borderRadius: 999, border: "1.5px solid #333", background: "transparent", color: "#888", cursor: "pointer" }}>Tout effacer</button>
                 </span>
               )}
@@ -246,7 +265,7 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
       </section>
 
       {/* ---------- Affiches ---------- */}
-      <section className="bt-wrap" style={{ maxWidth: 1280, margin: "0 auto", padding: "56px 80px 64px", display: "grid", gridTemplateColumns: "1fr 330px", gap: 28, alignItems: "start" }}>
+      <section id="affiches" className="bt-wrap" style={{ scrollMarginTop: 70, maxWidth: 1280, margin: "0 auto", padding: "56px 80px 64px", display: "grid", gridTemplateColumns: "1fr 330px", gap: 28, alignItems: "start" }}>
         <div style={{ minWidth: 0 }}>
           <div style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: "#888" }}>Heures de Paris · Extérieur @ Domicile</div>
           <h2 style={{ ...ANTON, fontSize: 48, lineHeight: 1, textTransform: "uppercase", margin: "10px 0 6px" }}>Les affiches de Noël</h2>
@@ -255,7 +274,7 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
             <span><strong style={{ color: YELLOW }}>{faits}/{MATCHS.length}</strong> complété{faits > 1 ? "s" : ""}</span>
           </div>
           <div style={{ display: "grid", gap: 10 }}>
-            {MATCHS.map((m, i) => <Affiche key={m.id} i={i + 1} m={m} p={pronos[m.id] ?? {}} stats={stats[m.id]} verrou={verrou} onChange={(p) => maj(m.id, p)} />)}
+            {MATCHS.map((m, i) => <Affiche key={m.id} i={i + 1} m={m} p={pronos[m.id] ?? {}} stats={stats[m.id]} verrou={verrou} flash={flash.includes(m.id)} onChange={(p) => maj(m.id, p)} />)}
           </div>
         </div>
 
@@ -266,7 +285,7 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
           </div>
           <ul style={{ listStyle: "none", padding: "8px 18px", margin: 0 }}>
             {ticket.map(({ m, i, v, s }) => (
-              <li key={m.id} style={{ display: "flex", gap: 10, padding: "9px 0", borderBottom: "1px solid #eee" }}>
+              <li key={m.id} className={flash.includes(m.id) ? "bt-flash-li" : undefined} style={{ display: "flex", gap: 10, padding: "9px 0", borderBottom: "1px solid #eee" }}>
                 <b style={{ ...MANROPE(800), width: 20, height: 20, borderRadius: 10, fontSize: 11, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, background: m.couleur, color: m.couleur === "#FED000" || m.couleur === "#F5F5F5" ? BLACK : "#fff", border: "1px solid #ddd" }}>{i + 1}</b>
                 <div style={{ minWidth: 0 }}>
                   <small style={{ ...MANROPE(600), display: "block", fontSize: 10.5, color: "#888" }}>{m.ext} @ {m.dom}</small>
@@ -299,7 +318,7 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
             </p>
           </div>
           <div style={{ display: "grid", gap: 10 }}>
-            {[[RED, "Bon vainqueur", BAREME.vainqueur], [YELLOW, "Bon meilleur marqueur", BAREME.marqueur], [BLUE, "« Autre » et c'est bien un autre joueur", BAREME.autre]].map(([c, t, n]) => (
+            {[[RED, "Juste vainqueur", BAREME.vainqueur], [YELLOW, "Bon meilleur marqueur", BAREME.marqueur], [BLUE, "« Autre » et c'est bien un autre joueur", BAREME.autre]].map(([c, t, n]) => (
               <div key={String(t)} style={{ background: "#fff", borderRadius: 10, padding: "16px 18px", display: "flex", alignItems: "center", gap: 12 }}>
                 <span style={{ width: 10, height: 10, borderRadius: 5, background: String(c) }} />
                 <span style={{ ...MANROPE(700), fontSize: 14, flex: 1 }}>{t}</span>
@@ -341,6 +360,12 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
         </div>
       </section>
 
+      {toast && (
+        <div role="status" className="bt-toast" style={{ ...MANROPE(800), position: "fixed", left: "50%", bottom: 28, transform: "translateX(-50%)", zIndex: 120, background: YELLOW, color: BLACK, fontSize: 14, padding: "13px 20px", borderRadius: 999, boxShadow: "0 14px 40px rgba(0,0,0,0.45)", maxWidth: "calc(100% - 28px)", textAlign: "center" }}>
+          {toast}
+        </div>
+      )}
+
       {/* Barre mobile */}
       <div className="bt-barre" style={{ display: "none", position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 90, background: BLACK, borderTop: `3px solid ${RED}`, padding: "10px 14px", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
         <div>
@@ -352,6 +377,14 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
 
       <style>{`
         .bt-team:not(:disabled):hover { transform: translateY(-1px); }
+        @keyframes btFlash { 0% { box-shadow: 0 0 0 0 rgba(254,208,0,0); transform: scale(1); } 25% { box-shadow: 0 0 0 4px rgba(254,208,0,.9), 0 0 40px rgba(254,208,0,.45); transform: scale(1.012); } 100% { box-shadow: 0 0 0 0 rgba(254,208,0,0); transform: scale(1); } }
+        .bt-flash { animation: btFlash 1.1s ease-out; }
+        @keyframes btFlashLi { 0% { background: rgba(254,208,0,0); } 25% { background: rgba(254,208,0,.45); } 100% { background: rgba(254,208,0,0); } }
+        .bt-flash-li { animation: btFlashLi 1.1s ease-out; border-radius: 6px; }
+        @keyframes btToast { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+        .bt-toast { animation: btToast .3s ease-out; }
+        @keyframes btPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        .bt-express-on { animation: btPulse .6s ease-in-out infinite; }
         @media (max-width: 1000px) {
           .bt-hero { grid-template-columns: 1fr !important; padding: 40px 20px 48px !important; }
           .bt-hero aside { max-width: 420px; }

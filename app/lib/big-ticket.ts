@@ -5,8 +5,11 @@ export const BT_EDITION = "noel-2026";
 export const BT_TITRE = "Big Ticket · Christmas Edition";
 /** Tout se verrouille au premier coup d'envoi (heure de Paris). */
 export const BT_FERMETURE = new Date("2026-12-25T18:00:00+01:00");
-/** false = page privée (lien avec ?k=…). Passer à true au lancement. */
-export const BT_PUBLIC = false;
+/** Ouverture publique programmée : avant, la page n'est visible qu'avec le lien privé (?k=…). */
+export const BT_OUVERTURE = new Date("2026-12-17T18:00:00+01:00");
+/** Interrupteur général : false = page toujours privée, quelle que soit l'heure. */
+export const BT_PUBLIC = true;
+export const btOuvert = (now: number) => BT_PUBLIC && now >= +BT_OUVERTURE;
 
 export const BAREME = { vainqueur: 10, marqueur: 15, autre: 25, sansFaute: 30 };
 
@@ -22,7 +25,7 @@ export const MATCHS: Match[] = [
     joueurs: [j("Giannis Antetokounmpo"), j("Jayson Tatum"), j("Bam Adebayo"), j("Paul George")] },
   { id: "phi-lal", titre: "Luka retrouve LeBron", date: "25 déc · 23:00", couleur: "#FED000", ext: "Philadelphie", dom: "Los Angeles L",
     joueurs: [j("Luka Dončić"), j("Tyrese Maxey"), j("Austin Reaves"), j("Joel Embiid")] },
-  { id: "okc-min", titre: "Le Choc de l'Ouest", date: "26 déc · 02:00", couleur: "#002EFE", ext: "Oklahoma City", dom: "Minneapolis",
+  { id: "okc-min", titre: "Le Choc de l'Ouest", date: "26 déc · 02:00", couleur: "#002EFE", ext: "Oklahoma City", dom: "Minnesota",
     joueurs: [j("Shai Gilgeous-Alexander", "S. Gilgeous-Alexander"), j("Anthony Edwards"), j("Jalen Williams"), j("LaMelo Ball")] },
   { id: "den-gsw", titre: "Jokić vs Curry", date: "26 déc · 04:30", couleur: "#F5F5F5", ext: "Denver", dom: "San Francisco",
     joueurs: [j("Nikola Jokić"), j("Stephen Curry"), j("Jamal Murray"), j("Jimmy Butler")] },

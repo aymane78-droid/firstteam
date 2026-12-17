@@ -138,8 +138,16 @@ function CartePack({ pack, produit }: { pack: Pack; produit?: ShopifyProduct }) 
 }
 
 export default function NoelPacks({ produits, apercu = false }: { produits: ShopifyProduct[]; apercu?: boolean }) {
-  const [actif, setActif] = useState(true);
-  useEffect(() => setActif(apercu || noelActif(Date.now())), [apercu]);
+  // Masqué au premier rendu (rien dans la page avant l'ouverture), puis affiché si l'offre est ouverte.
+  // Si la page est ouverte juste avant 18h, l'encadré apparaît tout seul à l'heure pile.
+  const [actif, setActif] = useState(apercu);
+  useEffect(() => {
+    if (apercu) { setActif(true); return; }
+    const verifier = () => setActif(noelActif(Date.now()));
+    verifier();
+    const t = setInterval(verifier, 30_000);
+    return () => clearInterval(t);
+  }, [apercu]);
   if (!actif) return null;
 
   const fin = NOEL_FIN.getTime() - 86_400_000; // dernier jour inclus

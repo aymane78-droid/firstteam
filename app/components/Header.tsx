@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { TRAVEL_ENABLED, SHOP_ENABLED, TATUM5_ENABLED, COMPTE_PUBLIC } from "../lib/flags";
-import { BT_PUBLIC } from "../lib/big-ticket";
+import { btOuvert } from "../lib/big-ticket";
 
 const ANTON = { fontFamily: "var(--font-anton), Anton, Impact, sans-serif" };
 const MANROPE = (w: number) => ({ fontFamily: "var(--font-manrope), Manrope, sans-serif", fontWeight: w });
@@ -16,9 +16,10 @@ const NAV_LINKS = [
   ...(TATUM5_ENABLED ? [{ label: "Concours", href: "/tatum5" }] : []),
   ...(SHOP_ENABLED ? [{ label: "Shop", href: "/shop" }] : []),
   ...(TRAVEL_ENABLED ? [{ label: "Travel", href: "/travel" }] : []),
-  // Big Ticket : en rouge, en dernier ; visible seulement quand le jeu est public.
-  ...(BT_PUBLIC ? [{ label: "Big Ticket", href: "/big-ticket", rouge: true }] : []),
 ] as { label: string; href: string; rouge?: boolean }[];
+
+// Big Ticket : en rouge, en dernier ; ajouté dans le navigateur à partir de l'ouverture du jeu.
+const LIEN_BT = { label: "Big Ticket", href: "/big-ticket", rouge: true };
 
 // Bouton de droite : « Mon compte » (remplace « Nous contacter », qui reste dans le pied de page).
 const CTA = COMPTE_PUBLIC
@@ -31,6 +32,14 @@ export default function Header() {
   const [pastVideo, setPastVideo] = useState(false);
   const pathname = usePathname();
   const isHome = pathname === "/";
+  const [bt, setBt] = useState(false);
+  useEffect(() => {
+    const verifier = () => setBt(btOuvert(Date.now()));
+    verifier();
+    const t = setInterval(verifier, 30_000);
+    return () => clearInterval(t);
+  }, []);
+  const liens = bt ? [...NAV_LINKS, LIEN_BT] : NAV_LINKS;
 
   useEffect(() => {
     const fn = () => {
@@ -63,7 +72,7 @@ export default function Header() {
         </Link>
 
         <nav style={{ display: "flex", gap: 36, alignItems: "center" }} className="header-mobile-nav hidden lg:flex">
-          {NAV_LINKS.map((item) => (
+          {liens.map((item) => (
             <Link
               key={item.label}
               href={item.href}
@@ -132,7 +141,7 @@ export default function Header() {
           background: "white", borderBottom: "1px solid #eee",
           padding: "16px 40px 24px",
         }}>
-          {NAV_LINKS.map((item) => (
+          {liens.map((item) => (
             <Link
               key={item.label}
               href={item.href}
