@@ -4,7 +4,7 @@ import "./globals.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import MatchPopup from "./components/MatchPopup";
-import NoelPopup from "./components/NoelPopup";
+import PopupTournante from "./components/PopupTournante";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { CartProvider } from "@/context/CartContext";
@@ -52,7 +52,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Footer />
           <CartDrawer />
           <MatchPopup />
-          <NoelPopup />
+          <PopupTournante />
         </CartProvider>
         {/* Statistiques de visite et de vitesse (Vercel, sans cookies) */}
         <Analytics />

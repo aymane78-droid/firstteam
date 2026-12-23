@@ -4,7 +4,7 @@
 import { createHmac, randomInt, timingSafeEqual, scryptSync, randomBytes } from "crypto";
 import { cookies } from "next/headers";
 import { redis, enObjet } from "./redis";
-import { BT_EDITION } from "@/app/lib/big-ticket";
+import { BT_EDITION, BT_RESULTATS } from "@/app/lib/big-ticket";
 
 const SECRET = process.env.AUTH_SECRET || `ft-compte:${process.env.BLOB_READ_WRITE_TOKEN ?? "dev-local"}`;
 const hmac = (s: string) => createHmac("sha256", SECRET).update(s).digest("base64url");
@@ -199,6 +199,10 @@ export async function supprimerCompte(c: Compte) {
 
 /** Participations aux jeux (liste JSON), alimentée par les jeux eux-mêmes (Big Ticket, quiz…). */
 export async function participations(c: Compte): Promise<{ jeu: string; titre: string; date: string; points?: number; rang?: number }[]> {
-  const [l] = await redis([["LRANGE", `${P}u:${c.id}:jeux`, 0, -1]]);
-  return (Array.isArray(l) ? l : []).map((s) => { try { return JSON.parse(String(s)); } catch { return null; } }).filter(Boolean);
+  const [l, sc] = await redis([["LRANGE", `${P}u:${c.id}:jeux`, 0, -1], ["HGET", `${P}bt:${BT_EDITION}:scores`, c.id]]);
+  // Big Ticket : points et rang une fois les résultats publiés.
+  let bt: { pts: number; rang: number } | null = null;
+  try { bt = sc && Date.now() >= +BT_RESULTATS ? JSON.parse(String(sc)) : null; } catch {}
+  return (Array.isArray(l) ? l : []).map((s) => { try { return JSON.parse(String(s)); } catch { return null; } }).filter(Boolean)
+    .map((j: { jeu: string; titre: string; date: string; points?: number; rang?: number }) => (bt && j.jeu === `big-ticket-${BT_EDITION}` ? { ...j, points: bt.pts, rang: bt.rang } : j));
 }

@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { BT_REGLEMENT } from "@/app/lib/big-ticket-reglement";
+import { Attente, Fin, type VueResultats } from "./Apres";
 import { AUTRE, BAREME, BT_FERMETURE, MATCHS, complet, pointsPossibles, type Prono, type Pronos } from "@/app/lib/big-ticket";
 
 const ANTON: React.CSSProperties = { fontFamily: "var(--font-anton), Anton, Impact, sans-serif", fontWeight: 400 };
@@ -15,6 +16,8 @@ const BLACK = "#0A0A0A";
 const LOCAL = "ft-big-ticket-noel-2026";
 
 type Compte = { prenom: string; pseudo: string; complet: boolean } | null;
+export type Phase = "jeu" | "attente" | "resultats";
+export type { VueResultats };
 type Stats = Record<string, { ext: number; dom: number }>;
 
 /* ---------- Compte à rebours ---------- */
@@ -102,7 +105,14 @@ function Affiche({ i, m, p, stats, verrou, flash, onChange }: { i: number; m: (t
 }
 
 /* ---------- Page ---------- */
-export default function BigTicketClient({ cle, compte, initial, stats: stats0, joueurs }: { cle: string | null; compte: Compte; initial: Pronos | null; stats: Stats; joueurs: number }) {
+export default function BigTicketClient(props: { cle: string | null; phase: Phase; compte: Compte; initial: Pronos | null; stats: Stats; joueurs: number; vue: VueResultats | null }) {
+  const { cle, phase, compte, vue } = props;
+  const urlConnexion = `/compte?retour=${encodeURIComponent(`/big-ticket${cle ? `?k=${cle}` : ""}`)}`;
+  if (phase === "resultats" && vue) return <Fin vue={vue} compte={compte} urlConnexion={urlConnexion} />;
+  return <Jeu {...props} />;
+}
+
+function Jeu({ cle, phase, compte, initial, stats: stats0, joueurs }: { cle: string | null; phase: Phase; compte: Compte; initial: Pronos | null; stats: Stats; joueurs: number }) {
   const [pronos, setPronos] = useState<Pronos>(initial ?? {});
   const [enregistre, setEnregistre] = useState<string>(JSON.stringify(initial ?? {}));
   const [stats, setStats] = useState(stats0);
@@ -113,7 +123,8 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
   const [toast, setToast] = useState("");
   const [express_, setExpress_] = useState(false);
   const r = useRebours();
-  const verrou = r.ferme;
+  const verrou = r.ferme || phase !== "jeu";
+  const attente = phase === "attente" || r.ferme; // après le premier coup d'envoi : fenêtre « en attente des résultats » par-dessus la page
 
   // Invité (ou rien d'enregistré) : on reprend les pronos gardés dans le navigateur.
   useEffect(() => {
@@ -189,7 +200,9 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
   }), [pronos]);
 
   return (
-    <main style={{ background: BLACK, color: "#fff", paddingTop: 68 }}>
+    <>
+    {attente && <Attente compte={compte} pronosCompte={initial} pronosLocal={pronos} urlConnexion={urlConnexion} />}
+    <main inert={attente} aria-hidden={attente || undefined} style={{ background: BLACK, color: "#fff", paddingTop: 68 }}>
       {/* ---------- En-tête ---------- */}
       <section style={{ position: "relative", overflow: "hidden" }}>
         <div style={{ position: "relative", overflow: "hidden" }}>
@@ -407,5 +420,6 @@ export default function BigTicketClient({ cle, compte, initial, stats: stats0, j
         }
       `}</style>
     </main>
+    </>
   );
 }

@@ -1,12 +1,14 @@
 // Tout ce qui concerne l'EuroLeague sur First Team, partagé entre la pop-up d'arrivée et la section de l'accueil.
-// Pour annoncer de nouveaux matchs : modifier MATCHS et MATCHS_FIN (et la clé de la pop-up dans MatchPopup.tsx).
+// Pour annoncer de nouveaux matchs : modifier MATCHS et MATCHS_FIN, puis passer EUROLEAGUE_POPUP à true.
 
 export type MatchEL = { date: string; jour: string; affiche: string; heure: string; comp: "EuroLeague" | "EuroCup"; iso: string; visuel?: string };
 
 export const MATCHS: MatchEL[] = [
   { date: "11 déc.", jour: "Vendredi", affiche: "Olympiakos – Panathinaïkos", heure: "20h00", comp: "EuroLeague", iso: "2026-12-11T20:00:00+01:00", visuel: "/media/euroleague/matchs/2026-12-11-olympiakos-panathinaikos.jpg" },
 ];
-/** Après cette date, la pop-up ne s'affiche plus et la section annonce « prochains matchs bientôt ». */
+/** Annonce des prochains matchs dans la rotation des pop-ups : passer à true une fois MATCHS et MATCHS_FIN à jour. */
+export const EUROLEAGUE_POPUP = false;
+/** Après cette date, l'annonce sort de la rotation des pop-ups et la section annonce « prochains matchs bientôt ». */
 export const MATCHS_FIN = new Date("2026-12-11T22:30:00+01:00");
 
 /** Match en direct : pendant ce créneau, la pop-up devient un lecteur YouTube qui lance le live. */

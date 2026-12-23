@@ -1,5 +1,5 @@
 // Offre de Noël : packs « place pour les 10 ans de First Team + ta pièce de la capsule ».
-// Utilisé par la pop-up d'arrivée (NoelPopup) et l'encadré de la page Shop (NoelPacks).
+// Utilisé par la pop-up d'arrivée (NoelPopup, dans la rotation PopupTournante) et l'encadré de la page Shop (NoelPacks).
 //
 // Les packs sont des produits Shopify : il suffit de les créer avec exactement ces handles (l'URL du produit).
 // Tant qu'un produit n'existe pas (ou n'est pas en vente), son bouton affiche « Bientôt disponible ».
@@ -7,7 +7,7 @@
 
 /** Période de l'offre (heure de Paris). En dehors, la pop-up et l'encadré disparaissent d'eux-mêmes. */
 export const NOEL_DEBUT = new Date("2026-12-17T18:00:00+01:00"); // lancement programmé : jeudi 17 décembre, 18h00
-export const NOEL_FIN = new Date("2027-01-01T00:00:00+01:00"); // jusqu'au 31 décembre inclus
+export const NOEL_FIN = new Date("2027-01-01T00:01:00+01:00"); // jusqu'au 31 décembre inclus : tout disparaît le 1er janvier à 00h01
 
 export const NOEL_TITRE = "Nos packs de Noël";
 export const NOEL_EVENT = "L'épisode 2 des 10 ans de First Team, en live avec vous au théâtre, se tiendra le 26 mars à 21h au République.";

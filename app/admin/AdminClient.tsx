@@ -51,7 +51,7 @@ function Voyant({ ok, titre, info }: { ok: boolean; titre: string; info: string 
   );
 }
 
-export default function AdminClient({ cle, comptes, etat }: { cle: string; comptes: Ligne[]; etat: Etat }) {
+export default function AdminClient({ cle, comptes, etat, bigTicket }: { cle: string; comptes: Ligne[]; etat: Etat; bigTicket?: React.ReactNode }) {
   const router = useRouter();
   const [liste, setListe] = useState(comptes);
   const [q, setQ] = useState("");
@@ -100,7 +100,7 @@ export default function AdminClient({ cle, comptes, etat }: { cle: string; compt
           <div>
             <span style={EYEBROW}>· Espace privé · ne pas partager le lien</span>
             <h1 style={{ ...ANTON, fontSize: "clamp(40px, 7vw, 68px)", lineHeight: 0.92, textTransform: "uppercase", margin: "12px 0 0" }}>
-              Admin <span style={{ color: YELLOW }}>comptes</span>
+              Admin <span style={{ color: YELLOW }}>First Team</span>
             </h1>
           </div>
           <button type="button" onClick={() => router.refresh()} style={btn}>↻ Actualiser</button>
@@ -139,7 +139,10 @@ export default function AdminClient({ cle, comptes, etat }: { cle: string; compt
           </div>
         </div>
 
+        {bigTicket}
+
         {/* Liste */}
+        <h2 style={{ ...ANTON, fontSize: 40, lineHeight: 1, textTransform: "uppercase", margin: "0 0 14px" }}>Les comptes</h2>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 14 }}>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un email, prénom, pseudo…"
             style={{ ...MANROPE(600), fontSize: 14, flex: "1 1 260px", padding: "11px 14px", borderRadius: 8, border: "1.5px solid rgba(255,255,255,0.18)", background: "#151515", color: "#fff", outline: "none" }} />

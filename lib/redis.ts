@@ -35,6 +35,7 @@ function memExec(c: Cmd): unknown {
     case "HSET": { const m = e?.v instanceof Map ? e.v : new Map<string, string>(); for (let i = 0; i < a.length; i += 2) m.set(a[i], a[i + 1]); mem.set(k, { v: m, exp: e?.exp }); return 1; }
     case "HGETALL": return e?.v instanceof Map ? [...e.v].flat() : [];
     case "HGET": return e?.v instanceof Map ? e.v.get(a[0]) ?? null : null;
+    case "HMGET": return a.map((f) => (e?.v instanceof Map ? e.v.get(f) ?? null : null));
     case "HINCRBY": { const m = e?.v instanceof Map ? e.v : new Map<string, string>(); const n = Number(m.get(a[0]) ?? 0) + Number(a[1]); m.set(a[0], String(n)); mem.set(k, { v: m }); return n; }
     case "SADD": { const s = e?.v instanceof Set ? e.v : new Set<string>(); a.forEach((x) => s.add(x)); mem.set(k, { v: s }); return 1; }
     case "SREM": { if (e?.v instanceof Set) a.forEach((x) => (e.v as Set<string>).delete(x)); return 1; }
