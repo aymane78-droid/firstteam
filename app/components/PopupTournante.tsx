@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { POPUPS, PAGES_SANS_POPUP, EPISODE2, type PopupId } from "../lib/popups";
 import { LIVE } from "../lib/euroleague";
-import { NOEL_PHOTO, NOEL_TICKET } from "../lib/noel";
 import NoelContenu from "./NoelPopup";
 import { EuroLeagueContenu } from "./MatchPopup";
 
@@ -81,27 +80,18 @@ function Tatum5Contenu({ fermer }: { fermer: () => void }) {
   );
 }
 
-/* ---------- Épisode 2 des 10 ans ---------- */
+/* ---------- Épisode 2 des 10 ans : l'affiche officielle + réservation ---------- */
 function Episode2Contenu({ fermer }: { fermer: () => void }) {
   return (
     <>
-      <img src={NOEL_PHOTO} alt="L'équipe First Team sur scène lors de la première soirée des 10 ans"
-        style={{ display: "block", width: "100%", height: "clamp(130px, 22vh, 190px)", objectFit: "cover", objectPosition: "50% 25%" }} />
-      <div style={{ padding: "26px 30px 26px" }}>
-        <span style={EYEBROW(RED)}>· Les 10 ans de First Team</span>
-        <h2 id="ft-popup-titre" style={TITRE}>
-          Réserve ta place pour <span style={{ color: YELLOW }}>l&apos;épisode 2</span>
-        </h2>
-        <img src={NOEL_TICKET} alt="Ticket de la soirée des 10 ans de First Team, le 26 mars à 21h au République"
-          style={{ display: "block", width: "84%", height: "auto", margin: "2px auto 14px", transform: "rotate(-2deg)", filter: "drop-shadow(0 14px 24px rgba(0,0,0,0.6))" }} />
-        <p style={TEXTE}>Viens défier First Team en live au théâtre, avec toute la communauté.</p>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 }}>
-          {[EPISODE2.date, EPISODE2.lieu].map((t) => (
-            <span key={t} style={{ ...MANROPE(800), fontSize: 13, background: "rgba(255,255,255,0.08)", borderRadius: 999, padding: "8px 14px" }}>{t}</span>
-          ))}
-        </div>
+      <h2 id="ft-popup-titre" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>
+        Viens défier First Team : épisode 2 des 10 ans, {EPISODE2.date}, {EPISODE2.lieu}
+      </h2>
+      <img src={EPISODE2.affiche} alt={`Affiche « Viens défier First Team », Round 2, avec Stephen Brun : ${EPISODE2.date}, ${EPISODE2.lieu}`}
+        style={{ display: "block", width: "100%", aspectRatio: "4 / 5", objectFit: "cover" }} />
+      <div style={{ padding: "18px 22px 20px" }}>
         <a href={EPISODE2.url} target="_blank" rel="noopener noreferrer" onClick={fermer} className="pill-btn pill-btn-red" style={BOUTON}>Réserver ma place ↗</a>
-        <p style={NOTE}>Réservation sur BilletReduc</p>
+        <p style={{ ...NOTE, marginTop: 10 }}>Épisode 2 des 10 ans de First Team · réservation sur BilletReduc</p>
       </div>
     </>
   );
@@ -163,11 +153,12 @@ export default function PopupTournante() {
   const fermer = () => setId(null);
   const Contenu = CONTENUS[id];
   const large = id === "euroleague";
+  const affiche = id === "episode2"; // affiche 4:5 : fenêtre plus étroite pour tenir à l'écran
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="ft-popup-titre" onClick={fermer} data-popup={id}
       style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20, animation: "ftPopFond .25s ease-out" }}>
       <div onClick={(e) => e.stopPropagation()}
-        style={{ position: "relative", width: "100%", maxWidth: large ? 720 : 540, maxHeight: "92vh", overflowY: "auto", background: BLACK, color: "#fff", borderRadius: 10, boxShadow: "0 30px 80px rgba(0,0,0,0.5)", animation: "ftPopCarte .35s ease-out" }}>
+        style={{ position: "relative", width: "100%", maxWidth: large ? 720 : affiche ? "min(440px, calc((92vh - 110px) * 0.8))" : 540, maxHeight: "92vh", overflowY: "auto", background: BLACK, color: "#fff", borderRadius: 10, boxShadow: "0 30px 80px rgba(0,0,0,0.5)", animation: "ftPopCarte .35s ease-out" }}>
         <div style={{ display: "flex", height: 5 }}>
           <div style={{ flex: 1, background: RED }} /><div style={{ flex: 1, background: YELLOW }} /><div style={{ flex: 1, background: "#002EFE" }} />
         </div>

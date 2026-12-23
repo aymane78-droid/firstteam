@@ -167,83 +167,96 @@ export function Attente({ compte, pronosCompte, pronosLocal, urlConnexion }: { c
   );
 }
 
-/* ---------- Page de fin : gagnant, mes pronos, classement ---------- */
+/* ---------- Page de fin : le grand gagnant, mes pronos et mon classement, le classement complet ---------- */
+const Lisere = () => (
+  <div style={{ display: "flex", height: 5 }}>
+    <div style={{ flex: 1, background: RED }} /><div style={{ flex: 1, background: YELLOW }} /><div style={{ flex: 1, background: BLUE }} />
+  </div>
+);
+
 export function Fin({ vue, compte, urlConnexion }: { vue: VueResultats; compte: { pseudo: string } | null; urlConnexion: string }) {
   const [tout, setTout] = useState(false);
   const { gagnant, moi, classement, total, resultats } = vue;
   const affiches = tout ? classement : classement.slice(0, 10);
-  const carte: React.CSSProperties = { background: "#fff", color: BLACK, borderRadius: 14, overflow: "hidden" };
-  const tete = (fond: string, titre: React.ReactNode, droite?: React.ReactNode) => (
-    <div style={{ background: fond, color: fond === YELLOW ? BLACK : "#fff", padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-      <h2 style={{ ...ANTON, fontSize: 24, lineHeight: 1, textTransform: "uppercase", margin: 0 }}>{titre}</h2>
-      {droite}
-    </div>
-  );
 
   return (
     <main style={{ background: BLACK, color: "#fff", paddingTop: 68 }}>
       {/* En-tête */}
-      <section style={{ position: "relative", overflow: "hidden" }}>
-        <div aria-hidden style={{ ...ANTON, position: "absolute", left: -20, bottom: -110, fontSize: 420, lineHeight: 1, color: "#131313", pointerEvents: "none", userSelect: "none" }}>25.12</div>
-        <div className="bt-fin-hero" style={{ position: "relative", maxWidth: 1280, margin: "0 auto", padding: "56px 80px 60px" }}>
+      <section>
+        <div className="bt-fin-hero" style={{ maxWidth: 1280, margin: "0 auto", padding: "52px 80px 48px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap" }}>
             <Badge />
             <span style={{ ...MANROPE(800), fontSize: 12, letterSpacing: 3, textTransform: "uppercase", color: RED }}>Christmas Edition · Résultats</span>
           </div>
-          <h1 style={{ ...ANTON, fontSize: "clamp(52px, 8vw, 116px)", lineHeight: 0.9, textTransform: "uppercase", margin: "24px 0 14px" }}>
+          <h1 style={{ ...ANTON, fontSize: "clamp(48px, 7vw, 100px)", lineHeight: 0.9, textTransform: "uppercase", margin: "24px 0 14px" }}>
             Fin du Big Ticket<br /><span style={{ color: YELLOW }}>Christmas Edition</span>
           </h1>
-          <p style={{ ...ANTON, fontSize: "clamp(24px, 3vw, 36px)", textTransform: "uppercase", color: "#fff", margin: 0 }}>
+          <p style={{ ...ANTON, fontSize: "clamp(24px, 3vw, 36px)", textTransform: "uppercase", margin: 0 }}>
             Merci d&apos;avoir participé <span style={{ color: RED }}>!</span>
           </p>
           <p style={{ ...MANROPE(600), fontSize: 15, color: "rgba(255,255,255,.6)", marginTop: 8 }}>{total} Big Ticket{total > 1 ? "s" : ""} en jeu pour les 5 matchs de Noël.</p>
         </div>
-        <div style={{ display: "flex", height: 5 }}>
-          {[RED, BLACK, RED, YELLOW, BLUE, "#fff"].map((c, i) => <div key={i} style={{ flex: i === 1 ? 0.4 : 1, background: c }} />)}
+        <Lisere />
+      </section>
+
+      {/* Le grand gagnant, en grand */}
+      <section className="bt-g-wrap" style={{ maxWidth: 1280, margin: "0 auto", padding: "56px 80px 0" }}>
+        <div className="bt-gagnant" style={{ background: YELLOW, color: BLACK, borderRadius: 18, padding: "48px 48px", display: "grid", gridTemplateColumns: "1fr 420px", gap: 44, alignItems: "center", boxShadow: "0 30px 90px rgba(254,208,0,.22)" }}>
+          {gagnant ? (
+            <>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ ...MANROPE(800), fontSize: 12, letterSpacing: 3, textTransform: "uppercase" }}>🏆 Le grand gagnant est</div>
+                <div className="bt-g-pseudo" style={{ ...ANTON, fontSize: "clamp(60px, 9vw, 140px)", lineHeight: 0.92, textTransform: "uppercase", margin: "12px 0 18px", wordBreak: "break-word" }}>@{gagnant.pseudo}</div>
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+                  <span style={{ ...ANTON, fontSize: 30, background: BLACK, color: YELLOW, borderRadius: 999, padding: "8px 22px", lineHeight: 1.1 }}>{gagnant.pts} pts</span>
+                  {gagnant.score.sansFaute && <span style={{ ...MANROPE(800), fontSize: 13, background: "#fff", borderRadius: 999, padding: "10px 16px" }}>Sans-faute : 5 vainqueurs sur 5</span>}
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 28 }}>
+                  <img src="/media/big-ticket/sweat-dos.jpg" alt="Le sweat First Team, vu de dos" style={{ width: 120, height: 120, objectFit: "contain", background: "#fff", borderRadius: 12, flexShrink: 0 }} />
+                  <p style={{ ...MANROPE(700), fontSize: 16, lineHeight: 1.5, margin: 0, maxWidth: 360 }}>
+                    Repart avec le <b>sweat First Team</b>{" "}de la capsule 10 ans. Bravo, et merci d&apos;avoir joué !
+                  </p>
+                </div>
+              </div>
+              <div style={{ background: "#fff", borderRadius: 14, overflow: "hidden", boxShadow: "0 24px 60px rgba(0,0,0,.18)" }}>
+                <div style={{ background: BLACK, color: "#fff", padding: "12px 18px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ ...ANTON, fontSize: 20, textTransform: "uppercase" }}>Ses pronos</span>
+                  <span style={{ ...MANROPE(800), fontSize: 12, color: YELLOW }}>@{gagnant.pseudo}</span>
+                </div>
+                <div style={{ padding: "4px 18px 16px" }}>
+                  <Lignes pronos={gagnant.pronos} resultats={resultats} score={gagnant.score} />
+                  {gagnant.score.sansFaute && <Bonus />}
+                </div>
+              </div>
+            </>
+          ) : <p style={{ ...ANTON, fontSize: 32, textTransform: "uppercase" }}>Aucun Big Ticket enregistré.</p>}
         </div>
       </section>
 
-      <section className="bt-fin-wrap" style={{ maxWidth: 1280, margin: "0 auto", padding: "56px 80px 40px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, alignItems: "start" }}>
-        {/* Le grand gagnant */}
-        <div style={{ ...carte, boxShadow: "0 30px 80px rgba(254,208,0,.18)", border: `3px solid ${YELLOW}` }}>
-          {tete(YELLOW, "Le grand gagnant", <span style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase" }}>Repart avec le sweat</span>)}
-          {gagnant ? (
-            <div style={{ padding: "20px 20px 18px" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                <img src="/media/big-ticket/sweat-dos.jpg" alt="Le sweat First Team, vu de dos" style={{ width: 92, height: 92, objectFit: "contain", border: "1px solid #eee", borderRadius: 10, flexShrink: 0 }} />
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ ...MANROPE(700), fontSize: 13, color: "#666" }}>Le grand gagnant est</div>
-                  <div style={{ ...ANTON, fontSize: "clamp(34px, 4vw, 48px)", lineHeight: 1, textTransform: "uppercase", wordBreak: "break-word" }}>@{gagnant.pseudo}</div>
-                  <div style={{ ...MANROPE(800), fontSize: 14, marginTop: 4 }}><span style={{ ...ANTON, fontSize: 24, color: RED }}>{gagnant.pts} pts</span>{gagnant.score.sansFaute ? " · sans-faute !" : ""}</div>
-                </div>
-              </div>
-              <div style={{ ...MANROPE(800), fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", color: "#888", margin: "18px 0 0" }}>Ses pronos</div>
-              <Lignes pronos={gagnant.pronos} resultats={resultats} score={gagnant.score} />
-              {gagnant.score.sansFaute && <Bonus />}
-            </div>
-          ) : <p style={{ ...MANROPE(600), padding: 20, color: "#666" }}>Aucun Big Ticket enregistré.</p>}
-        </div>
-
-        {/* Mes pronos et mon classement */}
-        <div style={carte}>
-          {tete(RED, "Tes pronos et ton classement", compte ? <span style={{ ...MANROPE(800), fontSize: 12, color: BLACK }}>@{compte.pseudo}</span> : undefined)}
+      {/* Mes pronos et mon classement */}
+      <section className="bt-fin-wrap" style={{ maxWidth: 1280, margin: "0 auto", padding: "28px 80px 32px" }}>
+        <div style={{ background: "#fff", color: BLACK, borderRadius: 14, overflow: "hidden" }}>
+          <div style={{ background: RED, color: "#fff", padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+            <h2 style={{ ...ANTON, fontSize: 26, lineHeight: 1, textTransform: "uppercase", margin: 0 }}>Tes pronos et ton classement</h2>
+            {compte && <span style={{ ...MANROPE(800), fontSize: 12, color: BLACK }}>@{compte.pseudo}</span>}
+          </div>
           {moi ? (
-            <div style={{ padding: "20px 20px 18px" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                <div style={{ background: BLACK, color: "#fff", borderRadius: 10, padding: "14px 16px" }}>
-                  <div style={{ ...MANROPE(800), fontSize: 10.5, letterSpacing: 1.5, textTransform: "uppercase", color: "rgba(255,255,255,.55)" }}>Classement</div>
-                  <div style={{ ...ANTON, fontSize: 40, lineHeight: 1, color: YELLOW, marginTop: 6 }}>{moi.rang ? `${moi.rang}${moi.rang === 1 ? "er" : "e"}` : "—"}<span style={{ fontSize: 18, color: "#888" }}> / {total}</span></div>
+            <div className="bt-moi" style={{ display: "grid", gridTemplateColumns: "300px 1fr", gap: 28, padding: "22px 22px 20px", alignItems: "start" }}>
+              <div style={{ display: "grid", gap: 10 }}>
+                <div style={{ background: BLACK, color: "#fff", borderRadius: 10, padding: "16px 18px" }}>
+                  <div style={{ ...MANROPE(800), fontSize: 10.5, letterSpacing: 1.5, textTransform: "uppercase", color: "rgba(255,255,255,.55)" }}>Ton classement</div>
+                  <div style={{ ...ANTON, fontSize: 48, lineHeight: 1, color: YELLOW, marginTop: 6 }}>{moi.rang ? `${moi.rang}${moi.rang === 1 ? "er" : "e"}` : "—"}</div>
                 </div>
-                <div style={{ background: "#F4F4F4", borderRadius: 10, padding: "14px 16px" }}>
-                  <div style={{ ...MANROPE(800), fontSize: 10.5, letterSpacing: 1.5, textTransform: "uppercase", color: "#777" }}>Points</div>
-                  <div style={{ ...ANTON, fontSize: 40, lineHeight: 1, marginTop: 6 }}>{moi.score.pts}<span style={{ fontSize: 18, color: "#888" }}> pts</span></div>
+                <div style={{ background: "#F4F4F4", borderRadius: 10, padding: "16px 18px" }}>
+                  <div style={{ ...MANROPE(800), fontSize: 10.5, letterSpacing: 1.5, textTransform: "uppercase", color: "#777" }}>Tes points</div>
+                  <div style={{ ...ANTON, fontSize: 48, lineHeight: 1, marginTop: 6 }}>{moi.score.pts}<span style={{ fontSize: 20, color: "#888" }}> pts</span></div>
                 </div>
+                <div style={{ ...MANROPE(700), fontSize: 13, color: "#666" }}>{moi.score.vainqueurs}/5 vainqueurs · {moi.score.marqueurs}/5 meilleurs marqueurs</div>
               </div>
-              <div style={{ ...MANROPE(700), fontSize: 12.5, color: "#666", marginTop: 10 }}>
-                {moi.score.vainqueurs}/5 vainqueurs · {moi.score.marqueurs}/5 meilleurs marqueurs
+              <div>
+                <Lignes pronos={moi.pronos} resultats={resultats} score={moi.score} />
+                {moi.score.sansFaute && <Bonus />}
               </div>
-              <Lignes pronos={moi.pronos} resultats={resultats} score={moi.score} />
-              {moi.score.sansFaute && <Bonus />}
             </div>
           ) : compte ? (
             <p style={{ ...MANROPE(600), fontSize: 14, color: "#555", lineHeight: 1.6, padding: 20 }}>Tu n&apos;avais pas de Big Ticket enregistré pour cette édition. Rendez-vous au prochain !</p>
@@ -282,7 +295,7 @@ export function Fin({ vue, compte, urlConnexion }: { vue: VueResultats; compte: 
           </p>
         </div>
       </section>
-      <style>{`@media (max-width: 1000px){.bt-fin-hero{padding:40px 20px 44px !important}.bt-fin-wrap{grid-template-columns:1fr !important;padding:36px 14px 24px !important}.bt-fin-wrap2{padding:0 14px 60px !important}}`}</style>
+      <style>{`@media (max-width: 1000px){.bt-fin-hero{padding:40px 20px 40px !important}.bt-g-wrap{padding:28px 14px 0 !important}.bt-gagnant{grid-template-columns:1fr !important;padding:28px 18px !important;gap:24px !important}.bt-fin-wrap{padding-top:20px !important}.bt-fin-wrap{padding:36px 14px 24px !important}.bt-moi{grid-template-columns:1fr !important}.bt-fin-wrap2{padding:0 14px 60px !important}}`}</style>
     </main>
   );
 }

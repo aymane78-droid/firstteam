@@ -14,6 +14,7 @@ export const EPISODE2 = {
   url: "https://www.billetreduc.com/spectacle/viens-defier-first-team-423185?pt=1",
   date: "Vendredi 26 mars 2027 · 21h",
   lieu: "Le République · Paris",
+  affiche: "/media/dix-ans/episode-2-affiche.jpg", // affiche officielle « Viens défier First Team · Round 2 »
 };
 
 export type PopupId = "noel" | "big-ticket" | "tatum5" | "episode2" | "euroleague";
